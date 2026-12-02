@@ -29,7 +29,7 @@ Use a model alias to select model settings without remembering exact version num
 
 | Model alias | Behavior |
 | - | - |
-| **`default`** | Special value that clears any model override and reverts to the [runtime default for your account](#default-model-setting). Not itself a model alias |
+| **`default`** | With the `--model` flag or `/model` command, reverts to the [runtime default for your account](#default-model-setting) |
 | **`best`** | Uses the same model as `opus` |
 | **`fable`** | Uses the [Fable model for your provider](#fable-alias-resolution) for your hardest and longest-running tasks |
 | **`sonnet`** | Uses the latest Sonnet model for daily coding tasks |
@@ -108,8 +108,10 @@ When you're signed in with `/login` and continue on Fable at the terminal or in 
 
 The mid-session prompt waits until you answer. It can instead close at the [`dialogExpiry`](https://code.claude.com/docs/en/settings-reference#dialogexpiry) deadline, five minutes by default, in these sessions:
 
-* **Remote Control connected, or a [split-pane teammate](https://code.claude.com/docs/en/agent-teams.md#choose-a-display-mode)**: press the right arrow key at the terminal to cancel the deadline.
-* **[Background session](https://code.claude.com/docs/en/agent-view.md), or an [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md) application such as VS Code**: answer before the deadline, even with Remote Control connected.
+* A session with Remote Control connected
+* A [split-pane teammate](https://code.claude.com/docs/en/agent-teams.md#choose-a-display-mode) session
+* A [background session](https://code.claude.com/docs/en/agent-view.md)
+* A session in an [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md) application such as VS Code
 
 If the deadline passes, Claude Code ends the turn without sending the request and keeps your model. The prompt returns with your next message on Fable. If you send a message while the prompt is open, the turn can end the same way.
 
@@ -903,7 +905,7 @@ You can set the auto-compact window in these places:
 
 * **For the current model, in this session and later ones**: run `/autocompact` with a value, like `/autocompact 500k`. Claude Code saves it to your user settings under the current model in [`modelSettings`](https://code.claude.com/docs/en/settings-reference#modelsettings) and applies it to the current session. If a higher-priority [settings scope](https://code.claude.com/docs/en/settings.md#settings-precedence) such as managed settings sets its own window for that model or for every model, the command saves your value but the session keeps that scope's window, and the command says so. Run `/autocompact auto` to return to the window tuned for your model. Before v2.1.288, the command saved one window for every model, as the top-level `autoCompactWindow`.
 * **For every model**: set [`autoCompactWindow`](https://code.claude.com/docs/en/settings-reference#autocompactwindow) in a settings file, such as `"autoCompactWindow": 200000` in `~/.claude/settings.json`. A window you saved for a model with `/autocompact` takes precedence over this key in the same file for that model.
-* **For one launch**: pass [`--autocompact`](https://code.claude.com/docs/en/cli-reference#cli-flags) when starting Claude Code. The flag overrides your saved setting for that launch without changing it, and `claude --autocompact auto` runs the session at the tuned window even if your saved setting has a value. Unlike `/autocompact`, the flag isn't preempted by a higher-priority settings scope such as managed settings.
+* **For one launch**: start Claude Code with the [`--autocompact`](https://code.claude.com/docs/en/cli-reference#cli-flags) flag, such as `claude --autocompact 500k`. The flag overrides a window set in any settings scope, including managed settings, without changing your saved setting.
 * **In scripts and cloud environments**: set [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/en/env-vars) to a token count such as `200000`. Unless Claude Code [ignores the value](#claude_code_auto_compact_window-values), the variable takes precedence over the command, the flag, and the `autoCompactWindow` setting. `/autocompact` then reports the override without saving. The status line's `used_percentage` measures against the model's full context window, so while the variable is set, that percentage doesn't indicate when compaction will run.
 * **For one subagent**: see [Set the auto-compact window for one subagent](https://code.claude.com/docs/en/sub-agents.md#subagent-auto-compact-window).
 
