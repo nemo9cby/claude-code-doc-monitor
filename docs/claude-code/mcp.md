@@ -2002,7 +2002,7 @@ With `deny` rules, normal [resource reads](#use-mcp-resources) from the server a
 Anthropic scans skills from some connectors, with [exceptions and limitations](#limitations-of-mcp-skills). For these connectors, a version loads only after it passes the scan:
 
 * Third-party [Directory](https://claude.ai/directory) connectors you add on claude.ai
-* Custom connectors, while your Enterprise organization keeps the **Skill and plugin security scanning** setting on in [**Organization settings > Plugins & skills > Policy**](https://claude.ai/admin-settings/skills?tab=policy). In the newer layout, the setting is **Plugin security scanning** in **Organization settings > Policy**
+* Custom connectors, while your Enterprise organization keeps security scanning turned on in the [**Policy** tab or page of **Organization settings**](https://claude.ai/admin-settings/skills?tab=policy). The setting is named **Plugin security scanning** or **Skill and plugin security scanning**.
 
 Anthropic doesn't scan skills from other connectors or servers, including Directory servers added with `claude mcp add`.
 

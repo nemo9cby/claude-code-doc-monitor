@@ -160,7 +160,7 @@ If Claude Code reports that a plugin enabled in the repository's `.claude/settin
 Your claude.ai account is a separate source of plugins, alongside the marketplaces you install from:
 
 * **What arrives**: every plugin you turn on for your claude.ai account, and every plugin your organization turns on for its members. In a terminal session they sync in the background each time you start Claude Code while signed in with that account; in Cowork sessions they download when the session starts.
-* **Where you see them**: in `/plugin` and `claude plugin list` under the ID `<name>@synced`. You can turn one off at your own scope unless your organization requires it.
+* **Where you see them**: in `/plugin`, and in `claude plugin list` under the ID `<name>@synced`. You can turn one off at your own scope unless your organization requires it.
 * **What doesn't go the other way**: plugins you install with `/plugin` or `claude plugin install` stay on this machine and aren't added to your claude.ai account.
 
 For sync timing, sign-in requirements, and turning sync off, see [Plugins synced from claude.ai](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins).
@@ -302,7 +302,7 @@ When you close the `/plugin` panel with pending changes you made in it, Claude C
 
 ### Manage plugins synced from claude.ai
 
-The **Installed** tab in `/plugin` also lists the [plugins synced from your claude.ai account](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins), with `synced` as their source. Synced plugins appear in terminal sessions on Claude Code v2.1.273 or later.
+The **Installed** tab in `/plugin` also lists the [plugins synced from your claude.ai account](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins). Synced plugins appear in terminal sessions on Claude Code v2.1.273 or later.
 
 * **Enable or disable**: use the **Installed** tab, unless your organization marked the plugin as required.
 * **Remove**: turn the plugin off on claude.ai.
