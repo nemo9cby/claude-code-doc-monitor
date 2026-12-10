@@ -159,7 +159,7 @@ For a session that exports to the [Enterprise Admin Console's collector](#admini
 
 The following environment variables control which attributes are included in metrics and events to manage cardinality:
 
-| Environment Variable | Description | Default Value | Example to Disable |
+| Environment Variable | Description | Default Value | Value to Override Default |
 | - | - | - | - |
 | `OTEL_METRICS_INCLUDE_SESSION_ID` | Include session.id and cloud sessions' ccr.session.id attributes in metrics and events | `true` | `false` |
 | `OTEL_METRICS_INCLUDE_VERSION` | Include app.version attribute in metrics and events | `false` | `true` |
