@@ -1762,7 +1762,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
           Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-      - `javascript_exec: optional BrowserJavascriptExecConfig or null`
+      - `javascript_exec: optional BrowserJavaScriptExecConfig or null`
 
         `javascript_exec`'s config overrides.
 
@@ -2917,7 +2917,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
       Whether to use cached content. Set to false to bypass the cache and fetch fresh content. Only set to false when the user explicitly requests fresh content or when fetching rapidly-changing sources.
 
-  - `ToolSearchToolBm25_20251119 object`
+  - `ToolSearchToolBM25_20251119 object`
 
     - `type: "tool_search_tool_bm25_20251119" or "tool_search_tool_bm25"`
 
