@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/en/get-started
 description: Make your first call to the Claude API from your terminal or your own code.
 ---
 
-By the end of this quickstart, you’ll have sent Claude a question and gotten its answer. You create a Claude Console account and sign in with the `ant` CLI or create an API key. Then, you make one request with cURL, the `ant` CLI, or a short program in Python, TypeScript, C#, Go, Java, PHP, or Ruby.
+By the end of this quickstart, you’ll have sent Claude a question and gotten its answer. You create a Claude Console account and sign in with the `ant` CLI or create an API key. Then, you make one request with cURL, the `ant` CLI, or a short program that uses an Anthropic SDK.
 
 ## Before you begin
 
