@@ -740,11 +740,11 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
             let question = MessageParam::user(
                 "What should I search for to find the latest developments in renewable energy?",
             );
-            let params = MessageCreateParams::new(
-                Model::ClaudeOpus5_5,
-                [question],
-                1000, // max_tokens
-            );
+            let params = MessageCreateParams::builder()
+                .model(Model::ClaudeOpus5_5)
+                .max_tokens(1000)
+                .messages([question])
+                .build();
             let message = client.messages().create(params).await?;
 
             println!("{}", message.text());
