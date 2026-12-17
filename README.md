@@ -26,6 +26,19 @@ TELEGRAM_CHAT_ID=your_chat_id
 OPENROUTER_API_KEY=your_api_key  # For LLM analysis
 ```
 
+### OpenRouter analysis
+
+The monitor tries NVIDIA Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b:free`)
+first. OpenRouter can fall back to `openrouter/free`, which selects an available
+free model. The request caps input, output and request pricing at zero. Free
+models can still be rate limited.
+
+After changing the GitHub Actions secret `OPENROUTER_API_KEY`, open
+**Actions → Monitor Documentation → Run workflow** and select
+**Verify only the OpenRouter key and free model**. The check validates the
+key with OpenRouter, then tests the primary model on a sample diff without
+fallback. It skips report updates, Telegram and Pages deployment.
+
 ## Usage
 
 ```bash

@@ -36,6 +36,7 @@ class AnalyzerConfig:
 
     enabled: bool = True
     model: str | None = None
+    fallback_model: str | None = None
     base_url: str | None = None
     api_key: str | None = None
     temperature: float = 0.3
@@ -132,6 +133,7 @@ def load_config(config_path: Path) -> Config:
     analyzer = AnalyzerConfig(
         enabled=analyzer_data.get("enabled", True),
         model=analyzer_data.get("model"),
+        fallback_model=analyzer_data.get("fallback_model"),
         base_url=analyzer_data.get("base_url"),
         api_key=os.environ.get("OPENROUTER_API_KEY"),
         temperature=analyzer_data.get("temperature", 0.3),

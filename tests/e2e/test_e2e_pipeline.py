@@ -163,6 +163,7 @@ class TestFullPipeline:
         analyzer = DiffAnalyzer(
             api_key=e2e_config.analyzer.api_key,
             model=e2e_config.analyzer.model,
+            fallback_model=e2e_config.analyzer.fallback_model,
             base_url=e2e_config.analyzer.base_url,
             temperature=e2e_config.analyzer.temperature,
             max_tokens=e2e_config.analyzer.max_tokens,
@@ -172,6 +173,7 @@ class TestFullPipeline:
 
         assert batch_result is not None
         assert batch_result.analysis, "Empty batch analysis"
+        assert not batch_result.analysis.startswith("Analysis error:")
         # Should contain meaningful content
         assert len(batch_result.analysis) > 50
 

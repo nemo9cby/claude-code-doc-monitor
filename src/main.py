@@ -93,6 +93,7 @@ class DocMonitor:
         self.analyzer = DiffAnalyzer(
             api_key=config.analyzer.api_key,
             model=config.analyzer.model,
+            fallback_model=config.analyzer.fallback_model,
             base_url=config.analyzer.base_url,
             temperature=config.analyzer.temperature,
             max_tokens=config.analyzer.max_tokens,
@@ -317,6 +318,7 @@ def cli(
                 analyzer = DiffAnalyzer(
                     api_key=config.analyzer.api_key,
                     model=config.analyzer.model,
+                    fallback_model=config.analyzer.fallback_model,
                     base_url=config.analyzer.base_url,
                     temperature=config.analyzer.temperature,
                     max_tokens=config.analyzer.max_tokens,

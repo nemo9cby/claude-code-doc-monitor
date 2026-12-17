@@ -42,9 +42,11 @@ class DiffAnalyzer:
         temperature: float | None = None,
         max_tokens: int | None = None,
         timeout_seconds: float | None = None,
+        fallback_model: str | None = None,
     ):
         self.api_key = api_key
         self.model = model
+        self.fallback_model = fallback_model
         self.base_url = base_url
         self.temperature = 0.3 if temperature is None else temperature
         self.max_tokens = 2000 if max_tokens is None else max_tokens
@@ -174,7 +176,7 @@ Focus on implications for developers. Be concise and insightful."""
         )
         return "\n".join(lines)
 
-    def _call_api_sync(self, payload: dict, headers: dict) -> str:
+    def _call_api_sync(self, payload: dict, headers: dict) -> tuple[str, str]:
         """Synchronous API call with retries using requests library.
 
         Uses requests instead of httpx for more robust HTTP handling,
@@ -217,7 +219,7 @@ Focus on implications for developers. Be concise and insightful."""
         assert last_exc is not None
         raise last_exc
 
-    async def _call_api(self, prompt: str) -> str:
+    async def _call_api(self, prompt: str) -> tuple[str, str]:
         """Call the OpenRouter API asynchronously.
 
         Wraps the sync requests call in asyncio.to_thread() for async compatibility.
@@ -226,7 +228,6 @@ Focus on implications for developers. Be concise and insightful."""
             raise RuntimeError("Analyzer not configured with model/base_url")
 
         payload = {
-            "model": self.model,
             "messages": [
                 {
                     "role": "system",
@@ -242,6 +243,13 @@ Focus on implications for developers. Be concise and insightful."""
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
         }
+
+        if self.fallback_model:
+            payload["models"] = [self.model, self.fallback_model]
+        else:
+            payload["model"] = self.model
+        if self.model.endswith(":free") or self.model == "openrouter/free":
+            payload["provider"] = {"max_price": {"prompt": "0", "completion": "0", "request": "0"}}
 
         headers = {
             "Authorization": f"Bearer {self.api_key}",

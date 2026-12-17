@@ -4,10 +4,12 @@ This test exercises the actual OpenRouter API for manual verification.
 """
 
 import os
+from pathlib import Path
 
 import pytest
 
 from src.analyzer import DiffAnalyzer
+from src.config import load_config
 from src.differ import DiffResult
 
 
@@ -32,13 +34,16 @@ def _mock_diff() -> DiffResult:
     not os.environ.get("OPENROUTER_API_KEY"),
     reason="Requires OPENROUTER_API_KEY env var",
 )
-async def test_live_analyzer_roundtrip():
+async def test_live_analyzer_roundtrip() -> None:
+    config = load_config(Path("config/config.yaml")).analyzer
     api_key = os.environ["OPENROUTER_API_KEY"]
 
+    model = os.environ.get("OPENROUTER_MODEL", config.model)
+    assert model and (model.endswith(":free") or model == "openrouter/free")
     analyzer = DiffAnalyzer(
         api_key=api_key,
-        model=os.environ.get("OPENROUTER_MODEL", "z-ai/glm-4.7"),
-        base_url=os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
+        model=model,
+        base_url=os.environ.get("OPENROUTER_BASE_URL", config.base_url),
     )
 
     diff = _mock_diff()
@@ -46,4 +51,5 @@ async def test_live_analyzer_roundtrip():
     assert result is not None
     assert result.page_slug == diff.page_slug
     assert isinstance(result.analysis, str)
-    assert len(result.analysis) > 0
+    assert result.analysis.strip()
+    assert not result.analysis.startswith(("Analysis error:", "Analysis returned empty response."))

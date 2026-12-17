@@ -202,3 +202,28 @@ class TestDiffAnalyzer:
 
             assert result.page_slug == "setup"
             assert "empty" in result.analysis.lower()
+
+
+@pytest.mark.parametrize("config_file", ["config/config.yaml", "config/test_config.yaml"])
+async def test_free_model_routing(
+    config_file: str, sample_diff: DiffResult, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from pathlib import Path
+
+    from src.config import load_config
+    from src.main import DocMonitor
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    config = load_config(Path(config_file))
+    analyzer = DocMonitor(config.sources[0], config, Path("templates")).analyzer
+    with patch("requests.post") as post:
+        post.return_value.json.return_value = {"choices": [{"message": {"content": "Summary"}}]}
+        result = await analyzer.analyze_batch([sample_diff])
+    assert result.analysis == "Summary"
+    assert post.call_args.args[0] == "https://openrouter.ai/api/v1/chat/completions"
+    assert post.call_args.kwargs["headers"]["Authorization"] == "Bearer test-key"
+    payload = post.call_args.kwargs["json"]
+    assert "model" not in payload
+    assert payload["models"] == ["nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/free"]
+    assert payload["provider"]["max_price"] == {"prompt": "0", "completion": "0", "request": "0"}
+    assert payload["max_tokens"] <= 8000

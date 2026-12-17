@@ -3,14 +3,48 @@ name: Monitor Documentation
 on:
   schedule:
     - cron: '0 * * * *'  # Every hour at minute 0
-  workflow_dispatch:  # Manual trigger
+  workflow_dispatch:
+    inputs:
+      check_openrouter:
+        description: Verify only the OpenRouter key and free model
+        type: boolean
+        default: false
 
 concurrency:
-  group: doc-monitor
+  group: ${{ inputs.check_openrouter && 'openrouter-check' || 'doc-monitor' }}
   cancel-in-progress: false
 
 jobs:
+  check-openrouter:
+    if: inputs.check_openrouter
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - name: Verify key with OpenRouter
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          : "${OPENROUTER_API_KEY:?Missing OPENROUTER_API_KEY secret}"
+          printf 'Authorization: Bearer %s\n' "$OPENROUTER_API_KEY" |
+            curl --silent --show-error --fail --max-time 30 --output /dev/null \
+              --header @- https://openrouter.ai/api/v1/key
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -e ".[dev]"
+      - name: Test the free primary model on a sample diff
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: pytest tests/manual/test_analyzer_live.py --tb=short --show-capture=no
+
   monitor:
+    if: ${{ !inputs.check_openrouter }}
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact_id }}
     permissions:
