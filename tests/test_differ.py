@@ -137,3 +137,16 @@ class TestDocumentDiffer:
 
         assert result.old_content == old
         assert result.new_content == new
+
+
+def test_visual_diff_limits_only_unchanged_context() -> None:
+    padding = "unchanged\n" * 1000
+    old = padding + "old" + padding + "before" + padding
+    new = padding + "<new>" + padding + "after" + padding
+    result = DocumentDiffer().compute_diff("example", old, new)
+    assert len(result.html_diff) < 5000
+    assert "omitted" in result.html_diff
+    assert "&lt;new&gt;" in result.html_diff
+    assert "before" in result.html_diff and "after" in result.html_diff
+    assert "+<new>unchanged" in result.unified_diff
+    assert result.old_content == old and result.new_content == new

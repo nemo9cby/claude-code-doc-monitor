@@ -132,6 +132,41 @@ pages:
 
 3. The monitor will fetch `{base_url}/{language}/{page}.md` for each page.
 
+## Report storage
+
+The monitor retains the original reports in Git. New visual diffs collapse long
+unchanged sections and show up to 240 characters next to each edit. Unified
+diffs and the data sent for analysis are unchanged.
+
+GitHub Actions builds a separate site in `build/pages/` using Eastern calendar dates.
+
+| Report age | Published on GitHub Pages |
+|---|---|
+| 0–89 days | Visual and unified diffs |
+| 90–364 days | Unified diffs |
+| 365 days and older | Daily summaries, metadata and monthly ZIP links |
+
+At 850 MB the build also archives the oldest eligible months until the site
+falls below that threshold or no eligible months remain. Every report in a
+month must be at least 90 days old. Existing report URLs lead to the ZIP and
+daily summary after archiving. Each ZIP contains the entire compact month
+with its directory structure, daily indexes and metadata. The build verifies
+the file list and contents before linking to the archive. If verification
+fails, compare the original reports with the ZIP before changing either.
+
+The workflow commits `archives/YYYY-MM.zip` on GitHub, outside the Pages upload.
+The site links to the public repository's `main` branch. The build warns at
+700 MB after archiving and stops at 1,000 MB. With `--notify`, configured
+Telegram credentials enable one warning per threshold crossing, tracked by
+`archives/storage-warning.txt`.
+
+To stage locally from the repository root, choose a new output directory.
+This can create monthly ZIPs under `archives/` but does not deploy or send notifications.
+
+```bash
+GITHUB_REPOSITORY=nemo9cby/claude-code-doc-monitor python -m src.pages --output build/preview
+```
+
 ## GitHub Actions
 
 The monitor runs hourly via `.github/workflows/monitor.yml` and:

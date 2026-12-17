@@ -80,6 +80,14 @@ class DocumentDiffer:
         """Generate HTML diff using diff-match-patch."""
         diffs = self._dmp.diff_main(old_content, new_content)
         self._dmp.diff_cleanupSemantic(diffs)
+        # Keep context on the sides adjacent to edits, even on very long lines.
+        context = 240
+        for i, (op, text) in enumerate(diffs):
+            if op != self._dmp.DIFF_EQUAL or len(text) <= 2 * context:
+                continue
+            left = text[:context] if i > 0 else ""
+            right = text[-context:] if i + 1 < len(diffs) else ""
+            diffs[i] = (op, f"{left}\n… unchanged text omitted …\n{right}")
         return self._dmp.diff_prettyHtml(diffs)
 
     def _count_changes(self, old_content: str, new_content: str) -> tuple[int, int]:
