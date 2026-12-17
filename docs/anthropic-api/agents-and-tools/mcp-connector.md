@@ -2117,6 +2117,18 @@ The conversion functions fail with `UnsupportedMCPValueError` (go: `UnsupportedV
 
 You can include `mcp_servers` in [Message Batches API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) requests. MCP tool calls through the Batches API are priced the same as those in regular Messages API requests.
 
+## Turn off the MCP connector for your organization
+
+An organization admin can turn off **Allow access to the MCP connector** on the [**Capabilities**](https://platform.claude.com/settings/capabilities) page of the Claude Console. The setting is on by default, and a change can take up to an hour to apply. With the setting off:
+
+* A Messages API request that includes `mcp_servers` fails with the error code `organization_mcp_servers_disabled`.
+* In a message batch, each request that includes `mcp_servers` gets an `errored` result.
+* In Claude Managed Agents, [sessions can’t use MCP servers](https://platform.claude.com/docs/en/managed-agents/mcp-connector#when-your-organization-turns-off-the-mcp-connector).
+
+The setting is available only on the Claude API, Claude Platform on AWS, and Claude Models on Google Cloud (Anthropic managed).
+
+The setting doesn’t affect MCP clients that you run yourself. To keep using MCP tools, you can run your own client with the [client-side MCP helpers](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#client-side-mcp-helpers).
+
 ## Data retention
 
 The MCP connector is not covered by ZDR arrangements. Data exchanged with MCP servers, including tool definitions and execution results, is retained according to Anthropic’s standard data retention policy.
