@@ -1166,7 +1166,7 @@ An expired container can’t be reused: requests that reference it return an err
 
 ### `pause_turn` stop reason
 
-The response might include a `pause_turn` stop reason, which indicates that the API paused a long-running turn. You may provide the response back as-is in a subsequent request to let Claude continue its turn, or modify the content if you want to interrupt the conversation.
+The response might include a `pause_turn` stop reason, which indicates that the API paused a long-running turn. Pass the response back as-is in a subsequent request to [let Claude continue its turn](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools#the-server-side-loop-and-pause-turn).
 
 Send the response’s container ID back with that request (see [Container reuse](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#container-reuse)). Without it, the request runs in a new container, and files from earlier in the turn are lost.
 
