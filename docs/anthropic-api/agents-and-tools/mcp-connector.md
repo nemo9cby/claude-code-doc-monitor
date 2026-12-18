@@ -423,8 +423,7 @@ The MCPToolset lives in the `tools` array and configures which tools from the MC
 | `default_config` | object | No | Default configuration applied to all tools in this set. Individual tool configs in `configs` override these defaults. |
 | `configs` | object | No | Per-tool configuration overrides. Keys are tool names; values are configuration objects. |
 | `cache_control` | object | No | [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) cache breakpoint configuration for this toolset. |
-
-With the `mcp-client-2026-09-15` beta header, an MCPToolset also accepts `tools`, a pinned copy of the server’s tool list. See [Pin an MCP server’s tool list](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#pin-mcp-tool-list).
+| `tools` | array | No | A pinned copy of the server’s tool list. For its format and the beta header it needs, see [Pin an MCP server’s tool list](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#pin-mcp-tool-list). |
 
 ### Tool configuration options
 
@@ -471,7 +470,7 @@ Results in:
 
 ### Enable all tools with default configuration
 
-The simplest pattern: enable all tools from a server:
+This toolset enables all tools from a server:
 
 ```json
 {
@@ -562,7 +561,7 @@ The API enforces these validation rules:
 
 ## Response content types
 
-When Claude uses MCP tools, the response includes two new content block types:
+When Claude uses MCP tools, the response includes these content block types:
 
 ### MCP tool use block
 
@@ -618,7 +617,9 @@ When the API asks an MCP server for its tools while producing a response, the re
 }
 ```
 
-If your code reads `content[0]`, skip these blocks. Send the assistant message back unchanged, `mcp_tool_listing` blocks included, and keep sending `mcp-client-2026-09-15` on every request that carries one. Later requests then use the recorded list for that server instead of asking it again.
+When you read the response, check each block’s `type` instead of reading `content[0]`.
+
+To continue the conversation, send the assistant message back unchanged and keep sending the same beta header. The API then uses the recorded list instead of asking the server again.
 
 To pin a list yourself, copy a block’s `tools` into the `tools` field of that server’s MCPToolset. The API then doesn’t ask the server for its tools, and the toolset’s tools are exactly those entries, with `default_config` and `configs` applied:
 
@@ -1312,7 +1313,7 @@ With many tools available, Claude selects based on tool names and descriptions. 
 
 ## Authentication
 
-For MCP servers that require OAuth authentication, you’ll need to obtain an access token. The MCP connector beta supports passing an `authorization_token` parameter in the MCP server definition. API consumers are expected to handle the OAuth flow and obtain the access token prior to making the API call, and to refresh the token as needed.
+For MCP servers that require OAuth authentication, you need an access token. The MCP connector beta supports passing an `authorization_token` parameter in the MCP server definition. Complete the OAuth flow to get the token before you call the API. Refresh the token as needed.
 
 ### Obtaining an access token for testing
 
@@ -2153,7 +2154,7 @@ The MCP connector is not covered by ZDR arrangements. Data exchanged with MCP se
 
 ## Migration guide
 
-If you’re using the deprecated `mcp-client-2025-04-04` beta header, follow this guide to migrate to the new version.
+If you’re using the deprecated `mcp-client-2025-04-04` beta header, follow this guide to migrate to `mcp-client-2025-11-20`.
 
 ### Key changes
 
