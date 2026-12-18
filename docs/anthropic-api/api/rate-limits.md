@@ -92,6 +92,8 @@ The rate limits for the Messages API are measured in requests per minute (RPM), 
   A sharp increase in usage can also cause 429 errors. See [Ramp limits](https://platform.claude.com/docs/en/api/rate-limits#ramp-limits).
 </Note>
 
+OTPM limits apply in real time and count only the tokens that the model generates. Setting a higher `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) value has no rate limit downside.
+
 ### Cache-aware ITPM
 
 **The API’s default ITPM rate limits count only uncached input tokens.** This makes the rate limits effectively higher than they might initially appear.
@@ -120,13 +122,9 @@ Here’s what counts toward ITPM:
 
 To get the highest throughput within your rate limits, cache repeated content such as system instructions and prompts, large context documents, tool definitions, and conversation history; see [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) for guidance. With effective caching, you can substantially increase your actual throughput without raising your rate limits. Monitor your cache hit rate on the [Usage](https://platform.claude.com/spending/api-usage) page in the Claude Console to tune your caching strategy.
 
-OTPM rate limits are evaluated in real time as output tokens are produced, counting only the actual tokens generated. The `max_tokens` parameter does not factor into OTPM rate limit calculations, so there is no rate limit downside to setting a higher `max_tokens` value.
+### Limits by model and tier
 
-Each row in the following tables has its own RPM, ITPM, and OTPM limits. Some rows cover several models that share one limit; see the notes that follow the tables. You can check your current rate limits and behavior on the [Rate limits](https://platform.claude.com/spending/rate-limits) page in the Claude Console, or read the configured limits and set workspace limits programmatically with the [Rate Limits API](https://platform.claude.com/docs/en/manage-claude/rate-limits-api).
-
-<Note>
-  Rate limits are shared across all `inference_geo` values. Requests with `inference_geo: "us"` and `inference_geo: "global"` draw from the same rate limit pool.
-</Note>
+Each row in the following tables has its own RPM, ITPM, and OTPM limits. Models in the same row share those limits, including any [limit increase](https://platform.claude.com/docs/en/api/rate-limits#requesting-higher-limits) or [workspace rate limit](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces). Each model has its own [ramp limit](https://platform.claude.com/docs/en/api/rate-limits#ramp-limits), so move heavy traffic between models gradually.
 
 <Tabs>
   <Tab title="Start tier">
@@ -179,9 +177,13 @@ Each row in the following tables has its own RPM, ITPM, and OTPM limits. Some ro
   </Tab>
 </Tabs>
 
-*<sup>1 Fable rate limit is a total limit that applies to combined traffic across Claude Fable 5.1 and Claude Fable 5. Claude Fable 5.2 has a separate rate limit and is not part of this combined bucket. Claude Mythos 5.2, Claude Mythos 5.1, and Claude Mythos 5 share a separate combined limit.</sup>*
+*<sup>1 The Claude Fable rows don’t cover Claude Mythos 5.2, Claude Mythos 5.1, or Claude Mythos 5, which share their own set of limits.</sup>*
 
-*<sup>2 Opus rate limit is a total limit that applies to combined traffic across Claude Opus 4.8, Opus 4.7, Opus 4.6, and Opus 4.5. Claude Opus 4.5 is deprecated on the Claude API. For other platforms, see [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations). Claude Opus 5.5 and Claude Opus 5 each have a separate rate limit and are not part of this combined bucket.</sup>*
+*<sup>2 Claude Opus 4.x covers Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, and Claude Opus 4.5 ([deprecated on the Claude API](https://platform.claude.com/docs/en/about-claude/model-deprecations)).</sup>*
+
+Rate limits are shared across all `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) values. Requests with `inference_geo: "us"` and `inference_geo: "global"` draw from the same rate limit pool.
+
+To see your current limits, go to the [Rate limits](https://platform.claude.com/spending/rate-limits) page in the Claude Console. To read your limits or set workspace limits in code, use the [Rate Limits API](https://platform.claude.com/docs/en/manage-claude/rate-limits-api).
 
 ### Ramp limits
 
@@ -246,13 +248,11 @@ The Message Batches API has its own set of rate limits, which are shared across 
 
 ### Fast mode rate limits
 
-When you use [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) with `speed: "fast"`, dedicated rate limits apply. These limits are separate from standard rate limits. They apply to Claude Fable 5.2, Claude Mythos 5.2, Claude Opus 5.5, and Claude Opus 5. Fast mode is in research preview for Claude Opus 5.
+[Fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) requests (`speed: "fast"`) have their own rate limits, separate from standard rate limits. These limits apply to Claude Fable 5.2, Claude Mythos 5.2, Claude Opus 5.5, and Claude Opus 5. Fast mode is in research preview for Claude Opus 5. When you exceed a fast mode rate limit, the API returns a 429 error with a `retry-after` header.
 
 Claude Fable 5.2, Claude Mythos 5.2, and Claude Opus 5.5 have a default fast mode rate limit. The default limit applies in the Start, Build, and Scale tiers. You don’t need to request fast mode access for these models. Organizations in the Evaluation tier can use fast mode with these models once they move to the Start, Build, or Scale tier.
 
-To see your fast mode rate limits, go to the [Rate limits](https://platform.claude.com/spending/rate-limits) page in the Claude Console. When you exceed your fast mode rate limits, the API returns a `429` error with a `retry-after` header.
-
-The response includes `anthropic-fast-*` headers that indicate your fast mode rate limit status. See [Fast mode rate limits](https://platform.claude.com/docs/en/build-with-claude/fast-mode#rate-limits) for details on these headers.
+To see your limits, go to the [Rate limits](https://platform.claude.com/spending/rate-limits) page in the Claude Console. To track your usage against them, read the [`anthropic-fast-*` response headers](https://platform.claude.com/docs/en/build-with-claude/fast-mode#rate-limits).
 
 ### Monitoring your rate limits in the Console
 

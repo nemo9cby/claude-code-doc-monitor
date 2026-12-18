@@ -342,11 +342,11 @@ description: Build with Claude models through the Messages API or Claude Managed
 
   ## What’s new
 
+  * December 18, 2026: [TLS certificates are changing to P-384 keys](https://platform.claude.com/docs/en/release-notes/overview#p-384-tls-certificates) — The TLS certificates for the Claude API, Claude Console, and claude.ai are changing to P-384 keys.
   * December 17, 2026: [Enterprise Frontier Safeguards for your customers](https://platform.claude.com/docs/en/release-notes/overview#enterprise-frontier-safeguards-for-your-customers) — Approved companies can now offer Enterprise Frontier Safeguards (EFS) to their own eligible customers.
   * December 16, 2026: [OpenTelemetry export is out of beta](https://platform.claude.com/docs/en/release-notes/overview#opentelemetry-out-of-beta) — OpenTelemetry export is out of beta, and the telemetry destinations API no longer requires the telemetry-destinations-2026-08-11 beta header.
   * December 16, 2026: [Activity Feed records only the origin of telemetry destination URLs](https://platform.claude.com/docs/en/release-notes/overview#activity-feed-telemetry-destination-urls) — In the Compliance API Activity Feed, platform\_telemetry\_destination\_created and platform\_telemetry\_destination\_updated activities now record only the scheme, host, and any port of each destination URL, such as https\://collector.example.com.
   * December 16, 2026: [Signing in with Claude](https://platform.claude.com/docs/en/release-notes/overview#sign-in-with-claude) — We’ve launched support for signing in with Claude in beta.
-  * December 16, 2026: [Self-serve apps for signing in with Claude](https://platform.claude.com/docs/en/release-notes/overview#sign-in-with-claude-self-serve) — You can now create an app for signing in with Claude in the Claude Console without requesting access.
 
   [Release notes](https://platform.claude.com/docs/en/release-notes/overview)
 

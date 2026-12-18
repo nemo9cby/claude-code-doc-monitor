@@ -1038,7 +1038,6 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
 
     if (response.Content.Select(block => block.Value).OfType<TextBlock>().FirstOrDefault() is { } textBlock)
     {
-        // JSON is guaranteed to match the schema
         var contact = JsonSerializer.Deserialize<JsonElement>(textBlock.Text);
         Console.WriteLine(contact);
     }
@@ -3275,7 +3274,8 @@ If the response is cut off because it reached the `max_tokens` limit:
 
 * The response has `stop_reason: "max_tokens"`.
 * The output might be incomplete and not match your schema.
-* Retry with a higher `max_tokens` value to get the complete structured output.
+
+Retry with a higher `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) value to get the complete structured output. Leave room for both thinking and the JSON: thinking tokens count toward that limit, and [thinking is on by default for many models](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking).
 
 **Enum value casing**
 

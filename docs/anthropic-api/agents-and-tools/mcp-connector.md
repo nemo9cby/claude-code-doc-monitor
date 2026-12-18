@@ -388,7 +388,7 @@ Each MCP server in the `mcp_servers` array defines the connection details:
 | ----- | ----- | ----- | ----- |
 | `type` | string | Yes | Currently only `url` is supported. |
 | `url` | string | Yes | The URL of the MCP server. Must start with `https://`. |
-| `name` | string | Yes | A unique identifier for this MCP server. Must be referenced by exactly one MCPToolset in the `tools` array. |
+| `name` | string | Yes | A unique identifier for this MCP server. Must be referenced by exactly one [MCP toolset](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#mcp-toolset-configuration) in the `tools` array. See [Validation rules](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#validation-rules). |
 | `authorization_token` | string | No | OAuth authorization token if required by the MCP server. See [Authentication](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#authentication) for how to obtain one. |
 
 ## MCP toolset configuration
@@ -555,9 +555,8 @@ In this example:
 The API enforces these validation rules:
 
 * **Server must exist:** The `mcp_server_name` in an MCPToolset must match a server defined in the `mcp_servers` array.
-* **Server must be used:** Every MCP server defined in `mcp_servers` must be referenced by exactly one MCPToolset.
-* **Unique toolset for each server:** Each MCP server can only be referenced by one MCPToolset.
-* **Unknown tool names:** If a tool name in `configs` doesn’t exist on the MCP server, a backend warning is logged but no error is returned (MCP servers might have dynamic tool availability).
+* **Server must have one toolset:** Every MCP server defined in `mcp_servers` must be referenced by exactly one MCPToolset.
+* **Unknown tool names are allowed:** The API accepts a tool name in `configs` that doesn’t exist on the MCP server, because a server’s tools can change.
 
 ## Response content types
 
