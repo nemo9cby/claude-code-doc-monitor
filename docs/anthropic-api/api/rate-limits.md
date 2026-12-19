@@ -28,10 +28,6 @@ The API enforces service-configured limits at the organization level, but you ca
 
 ## Spend limits
 
-<Note>
-  **[Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws):** The same monthly spend caps apply, and requests stop at the cap in the same way. Billing and tier increases work differently; see [Spend limits on Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#spend-limits).
-</Note>
-
 Each of the Start, Build, and Scale tiers carries a monthly spend cap. The cap is the maximum your organization can spend on the API each calendar month. You can view your organization’s monthly spend cap and set your own limit under [Spend limits in the Claude Console](https://platform.claude.com/spending/spend-limits) (`platform.claude.com/spending/spend-limits`).
 
 | Usage tier | Monthly spend cap |
@@ -42,11 +38,16 @@ Each of the Start, Build, and Scale tiers carries a monthly spend cap. The cap i
 
 Organizations on the Custom tier have no monthly spend cap; limits are arranged with their account team.
 
+The caps in the table also apply on the following platforms, even though the Claude Console shows **Custom tier** for every organization there. For what works differently, such as how spend is counted and how to raise the cap, see the section for your platform:
+
+* [Spend limits on Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#spend-limits)
+* [Spend limits on Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#spend-limits)
+
 ### Reaching your spend cap
 
 Once you reach your tier’s spend cap, API usage pauses until 00:00 UTC on the first day of the next month, unless you request a higher limit sooner. While usage is paused, API requests return HTTP 429:
 
-```json
+```json wrap
 {
   "type": "error",
   "error": {
@@ -283,19 +284,17 @@ To request higher limits on Claude Models on Google Cloud (Anthropic managed), s
 
 ## Setting lower limits for workspaces
 
-For more about workspaces, see [Workspaces](https://platform.claude.com/docs/en/manage-claude/workspaces).
+To protect workspaces in your organization from overuse, you can set spend and rate limits for each [workspace](https://platform.claude.com/docs/en/manage-claude/workspaces).
 
-To protect workspaces in your organization from potential overuse, you can set custom spend and rate limits for each workspace.
+Say your organization’s limit for a model is 2,000,000 input tokens per minute, and you limit one workspace to 1,500,000. That leaves 500,000 of your organization’s limit for the other workspaces, plus whatever that workspace doesn’t use:
 
-Example: If your organization’s limit is 40,000 input tokens per minute and 8,000 output tokens per minute, you might limit one workspace to 30,000 input tokens per minute. This protects other workspaces from potential overuse and shares resources more evenly across your organization. The other 10,000 input tokens per minute, plus any of the 30,000 that workspace doesn’t use, stay available to other workspaces.
+| Limited workspace uses | Left for other workspaces |
+| ----- | ----- |
+| 1,500,000 (its limit) | 500,000 |
+| 1,000,000 | 1,000,000 |
+| 0 | 2,000,000 |
 
-Note:
-
-* A spend limit on the default workspace is not available on [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) or [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws).
-* A spend limit on the default workspace might not count or stop some usage in that workspace. This includes usage from the Claude Console (such as playground) and from Claude Managed Agents sessions. It also includes Claude Code or Claude Desktop usage when a member signs in with a Claude Console account and uses the default workspace. Your organization’s [spend limit](https://platform.claude.com/docs/en/api/rate-limits#setting-your-own-spend-limit) applies to all of this usage.
-* If not set, workspace limits match the organization’s limit.
-* Workspace limits are set for each limiter type (such as requests per minute, input tokens per minute, or output tokens per minute).
-* Organization-wide limits always apply, even if workspace limits add up to more.
+Workspace limits can’t raise your organization’s limits. For the rules and steps, see [Setting workspace limits](https://platform.claude.com/docs/en/manage-claude/workspaces#setting-workspace-limits). Spend limits are not available for the default workspace on Claude Models on Google Cloud (Anthropic managed) or Claude Platform on AWS.
 
 To read your current organization and workspace rate limits or set workspace rate limits programmatically, use the [Rate Limits API](https://platform.claude.com/docs/en/manage-claude/rate-limits-api).
 
