@@ -118,9 +118,207 @@
 
         <header>
             <h1>Changes on 2026-12-20</h1>
-            <p class="meta">1 total change in 1 run</p>
+            <p class="meta">7 total changes in 2 runs</p>
         </header>
 
+        
+        <div class="batch">
+            <div class="batch-header">15:24 EST</div>
+            
+            <div class="batch-analysis">
+                <h4>🤖 AI Batch Analysis</h4>
+                <div class="batch-analysis-content">### 1. Overall Summary
+本次更新主要优化了无头模式的 JSON 输出结构和后台任务控制，新增了 Agent SDK 对延迟工具调用的恢复支持，调整了 MCP 事件订阅的超时逻辑，并明确了 Sonnet 4.6 模型的生命周期及路径规则加载的边界行为。
+
+### 2. Key Themes
+*   **增强 CLI 可编程性**：无头模式引入 `earlier_results` 字段以捕获后台任务多轮对话的中间结果，并提供了通过环境变量 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` 自定义等待时长的能力。
+*   **SDK 功能扩展**：Agent SDK 现支持通过 `query()` 方法恢复暂缓的工具调用，要求升级至特定版本（TS v0.3.339+ / Python v0.2.191+）。
+*   **MCP 行为变更**：MCP 事件订阅的终止逻辑由“Remote Control 模式下的 30 分钟硬限制”改为“无用户交互下的 20 次响应限制”。
+*   **配置与模型管理**：明确了 Sonnet 4.6 将于 2026 年从特定计划中移除，并修正了路径作用域规则对 Shell 命令（如 `sed -i`）的加载行为。
+
+### 3. Impact Level: **Medium** (中)
+**理由**：
+*   **行为变更**：MCP 事件订阅的超时机制发生改变，依赖长连接无交互监控的现有集成可能会受到影响，需要调整以保持活跃状态。
+*   **数据结构变化**：无头模式的 JSON 输出新增 `earlier_results` 数组，虽然向后兼容（仅新增字段），但开发者需要适配以获取完整的多轮对话数据。
+*   **规则行为澄清**：路径规则不再通过 Shell 修改命令触发，这可能改变部分开发者的预期行为，需迁移规则位置。
+
+### 4. Action Items for Developers
+1.  **适配 MCP 长连接**：如果你的 MCP 事件订阅需要长时间运行，请修改逻辑以在每 20 次响应间发送用户消息以保持订阅活跃。
+2.  **更新 JSON 解析逻辑**：在使用 `claude -p --output-format json` 时，增加对 `earlier_results` 字段的处理以获取后台任务的中间输出。
+3.  **升级 SDK 利用新特性**：如需在 Hooks 中恢复被暂缓的工具调用，请升级 Agent SDK 并参考文档实现 `resume` 逻辑。
+4.  **审查路径规则**：检查目前依赖 `sed` 或 `cat` 等 Bash 命令触发的路径作用域规则，若涉及文件修改，请将相关指令移至会话启动规则中。
+5.  **规划模型迁移**：针对 Pro/Max/Ultra 计划，确认是否依赖 Sonnet 4.6，并提前准备迁移至 Sonnet 5.5 或使用特定命令行参数强制启用旧模型。</div>
+                
+                <details class="reasoning-section">
+                    <summary>💭 Model Reasoning</summary>
+                    <div class="batch-analysis-content">1.  **Analyze the Request:**
+    *   **Role:** World-class programmer analyzing documentation changes.
+    *   **Input:** 6 changed pages (`chrome.md`, `headless.md`, `hooks.md`, `mcp.md`, `memory.md`, `model-config.md`) with diffs.
+    *   **Output Format:** Markdown, concise, insightful analysis, focusing on developer impact.
+    *   **Language:** Chinese (as requested: &#34;请用中文回复&#34;).
+    *   **Structure:**
+        1.  Overall Summary (1-2 sentences).
+        2.  Key Themes.
+        3.  Impact Level with reasoning.
+        4.  Action items (max 5).
+
+2.  **Analyze the Diffs:**
+
+    *   **`chrome.md`**: Clarified browser action permissions in Auto/Bypass modes. Changed &#34;doesn&#39;t ask&#34; to &#34;can run without asking&#34; (semantically similar, softer tone, perhaps more accurate regarding exceptions). It removed the specific sentence about &#34;Bypass permissions mode... can still ask when auto mode isn&#39;t available&#34;. *Theme: Clarification/Refinement.*
+    *   **`headless.md`**:
+        *   Added documentation on `earlier_results` array in JSON output when background work starts another turn (v2.1.353).
+        *   Added instructions on checking stderr for &#34;Background tasks still running&#34; if background work was stopped.
+        *   Added info on increasing wait time via `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`.
+        *   Added note about `result` field containing short follow-ups in v2.1.353+.
+        *   *Theme: Background task handling, JSON output structure improvements.*
+    *   **`hooks.md`**:
+        *   Added section on resuming deferred tool calls using Agent SDK (TypeScript/Python examples).
+        *   Specific SDK versions mentioned (TS v0.3.339+, Python v0.2.191+).
+        *   *Theme: SDK integration improvements, Agent SDK hooks.*
+    *   **`mcp.md`**:
+        *   Changed behavior of event subscriptions. Now stops responding after 20 responses without user message. Removed the &#34;30 minutes max&#34; if Remote Control is on rule.
+        *   *Theme: MCP event lifecycle changes.*
+    *   **`memory.md`**:
+        *   Clarified when path-scoped rules load. Specifically noted that `sed -i` (shell command) changes *do not* trigger rule loading. To handle that, put instructions in session-start rules.
+        *   *Theme: Rule loading behavior.*
+    *   **`model-config.md`**:
+        *   Added notice about Sonnet 4.6 removal from Pro/Max/Ultra model list (Dec 17, 2026 - future date, implies forward compatibility or planning).
+        *   Instructions on how to force use of Sonnet 4.6.
+        *   Clarified behavior of Auto model setting in Enterprise plans regarding Chat/Cowork vs. Code outside Cowork.
+        *   Added specific instruction for using 1M context with Sonnet 4.6 on specific plans.
+        *   *Theme: Model availability, Enterprise settings, Context window selection.*
+
+3.  **Synthesize and Structure (in Chinese):**
+
+    *   **Overall Summary:** The updates focus on clarifying edge cases for background task handling in headless mode, improving SDK integration for deferred tool calls, adjusting MCP event subscription timeouts, and documenting model availability changes (specifically Sonnet 4.6 deprecation and 1M context window usage).
+        *   *Chinese:* 本次更新主要聚焦于无头模式下后台任务处理的改进（特别是 JSON 输出结构和超时控制）、Agent SDK 对延迟工具调用的恢复支持、MCP 事件订阅超时机制的调整，以及 Sonnet 4.6 模型可用性和 1M 上下文窗口配置的文档说明。
+
+    *   **Key Themes:**
+        *   **Headless/CLI Integration:** Better handling of multi-turn background tasks (`earlier_results`, `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`).
+        *   **SDK &amp; Hooks:** Ability to resume deferred tool calls via Agent SDK.
+        *   **MCP Lifecycle:** Event subscriptions now expire based on inactivity (20 responses) rather than a hard time limit.
+        *   **Model Configuration:** Documentation on Sonnet 4.6 deprecation and specific context window flags.
+        *   **Policy/Behavior refinement:** Clarifying when path-scoped rules load vs. shell commands (`sed`).
+
+    *   **Impact Level:**
+        *   *Reasoning:* Most changes are additive or clarifying. The MCP timeout change is a behavior shift. The SDK feature is a new capability. The model changes are forward-looking but important for enterprise users. It&#39;s not &#34;Breaking&#34; in the immediate sense (mostly), but the MCP change might affect long-running listeners. Let&#39;s call it **Medium**. The SDK feature is high value for specific users.
+        *   *Refined Impact:* **Medium**. The MCP subscription timeout behavior change affects long-running integrations, while the new `earlier_results` JSON field in headless mode is a breaking schema change for consumers expecting only the last result (though it adds a field, it doesn&#39;t remove, usually additive, but the docs emphasize checking it). Wait, looking at `headless.md`: &#34;the `result` field ... contains only the last turn&#39;s text... `earlier_results` array lists Claude&#39;s answers&#34;. This is additive. Safe.
+
+    *   **Action Items:**
+        *   Update CLI scripts consuming JSON output to handle the new `earlier_results` field (v2.1.353+).
+        *   Adjust MCP event subscription logic to send periodic &#34;heartbeat&#34; messages if staying alive beyond 20 responses is required.
+        *   Update Agent SDK code to utilize the new `resume` capability for deferred tool calls.
+        *   Review path-scoped rules if relying on `sed -i` to trigger instructions (switch to session-start rules).
+        *   Update configuration scripts if hardcoding Sonnet 4.6 access for Pro/Max/Ultra plans.
+
+4.  **Drafting the Content (Iterative refinement for &#34;World-class programmer&#34; tone):**
+
+    *   *Summary:* 本次更新优化了 CLI 集成体验，新增了 Agent SDK 对延迟调用的恢复能力，调整了 MCP 事件订阅的存活机制，并明确了模型选型（Sonnet 4.6）及 1M 上下文的使用方法。
+    *   *Themes:*
+        *   **增强 CLI 可编程性**: 无头模式新增 `earlier_results` 字段及环境变量控制后台任务超时。
+        *   **SDK 扩展**: Agent SDK 新增恢复延迟工具调用的能力。
+        *   **MCP 行为变更**: 事件订阅现在基于响应次数而非时间超时。
+        *   **模型与规则**: 明确路径规则加载边界及特定模型配置细节。
+    *   *Impact:* **Medium** (中). 原因：虽然主要是功能增强，但 MCP 事件订阅的超时逻辑发生了行为变更，可能影响现有的长连接监控；CLI JSON 输出结构也发生了变化，需要适配。
+    *   *Action Items:*
+        1.  如果依赖 MCP 事件长连接，需修改逻辑以保持活跃（超过 20 次响应需发送消息）。
+        2.  解析 `claude -p` JSON 输出的工具需适配 `earlier_results` 字段。
+        3.  如需通过 SDK 恢复被暂缓的工具调用，请更新 SDK 版本并实现 `resume` 逻辑。
+        4.  检查依赖 `sed -i` 等触发规则的行为，考虑改用会话启动规则。
+        5.  针对即将移除的 Sonnet 4.6，评估并更新默认模型配置脚本。
+
+5.  **Final Polish:** Ensure the tone is professional and concise. The language must be Chinese.
+
+    *   *Self-Correction during drafting:* The date for Sonnet 4.6 removal is 2026, so it&#39;s a &#34;heads up&#34; rather than an immediate action. I should prioritize the MCP and Headless changes for developers.
+
+    *   *Final Check against requirements:*
+        *   Concise? Yes.
+        *   Insightful? Yes, noting the behavioral changes.
+        *   Markdown? Yes.
+        *   Chinese? Yes.
+
+6.  **Final Output Generation** (Matches the drafted structure).</div>
+                </details>
+                
+            </div>
+            
+            
+            
+            <div class="source-section">
+                <h3 class="source-header">📚 Claude Code</h3>
+                <ul class="page-list">
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/chrome.html" class="page-link">chrome.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/headless.html" class="page-link">headless.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+11</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/hooks.html" class="page-link">hooks.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+21</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/mcp.html" class="page-link">mcp.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/memory.html" class="page-link">memory.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/model-config.html" class="page-link">model-config.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+8</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            
+        </div>
         
         <div class="batch">
             <div class="batch-header">00:50 EST</div>
