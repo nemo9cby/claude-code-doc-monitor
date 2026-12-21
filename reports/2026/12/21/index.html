@@ -118,9 +118,450 @@
 
         <header>
             <h1>Changes on 2026-12-21</h1>
-            <p class="meta">20 total changes in 1 run</p>
+            <p class="meta">41 total changes in 2 runs</p>
         </header>
 
+        
+        <div class="batch">
+            <div class="batch-header">11:31 EST</div>
+            
+            <div class="batch-analysis">
+                <h4>🤖 AI Batch Analysis</h4>
+                <div class="batch-analysis-content"># 文档变更分析
+
+## 1. 总体概述
+本次更新主要集中于增强远程会话（SSH/WSL）的功能与文档说明，升级 MCP 协议至 v2 运行时，并明确云端会话中关于数据丢失的风险警示。此外，多项页面优化了模型配置、Hooks 事件负载及第三方集成的细节描述，旨在提升开发体验和操作透明度。
+
+## 2. 关键变更主题
+
+*   **远程与云端会话增强**：扩展了 SSH 和 WSL 会话的功能，新增了文件面板编辑能力及自动合并功能；同时，明确警告云端会话 VM 回收时，未推送的提交和文件编辑将丢失。
+*   **MCP 协议升级**：从 v2.1.323 版本开始，Claude Code 默认使用 MCP v2 运行时，并引入了“兼容模式”以支持旧版服务器。
+*   **Hooks 与 Sub-agent 改进**：Hook 事件负载新增 `model` 和 `context_window` 字段；Sub-agent 并发限制现在根据机器内存动态调整（4GB 以上默认 64 个）。
+*   **模型配置与回退机制**：细化了 Claude Apps Gateway 的模型默认设置，增加了当提供商拒绝模型请求时的自动回退说明，并允许通过 `enforceAvailableModels` 强制技能遵守模型白名单。
+*   **文档结构优化**：大幅精简 Chrome 集成的入门流程，更新了 IAM 和 LLM Gateway 关于身份验证和策略的描述，并统一了 Marketplace 文档的用语。
+
+## 3. 影响等级：**中等**
+
+**理由**：
+尽管没有明显的代码级“破坏性变更”，但对开发者的操作流程有显著影响。云端会话中未提交代码可能丢失的警告属于高风险操作提示；MCP 协议的默认版本升级可能影响部分旧服务器的配置。此外，SSH/WSL 的功能扩展为远程开发者提供了新的工作流选项。
+
+## 4. 开发者行动建议
+
+1.  **注意云端数据安全**：在使用云端环境时，务必在闲置会话可能导致 VM 回收前，执行 `git push` 或通过 Claude 提交并推送重要更改，以防丢失未保存的工作。
+2.  **检查 MCP 服务器兼容性**：如果你维护 MCP 服务器，需确认其兼容 MCP TypeScript SDK 2.x。对于仅支持旧版的服务，请考虑设置环境变量 `MCP_SDK_GENERATION=v1` 以启用兼容模式。
+3.  **利用新的 Hook 数据**：如果你编写了 Hook 脚本，现在可以利用新增的 `model` 和 `context_window` 字段来实现更精细的逻辑控制。同时，需注意 `Stop` hook 在结构化输出返回时的行为变化。
+4.  **尝试远程文件编辑**：如果你在 Linux 机器上的 SSH 会话或 WSL 中工作，现在可以直接在文件面板中编辑文本文件（需 v19.28495.1 或更高版本）。
+5.  **排查模型切换问题**：如果在使用第三方提供商（如 Bedrock）时遇到模型自动“切回”旧版的情况，请检查 API 错误信息，确认所选模型在你的账户中是否可用。</div>
+                
+                <details class="reasoning-section">
+                    <summary>💭 Model Reasoning</summary>
+                    <div class="batch-analysis-content">1.  **Understand the Goal:** The user wants a concise, insightful analysis of a batch of 21 documentation changes for a developer tool (likely &#34;Claude Code&#34; based on the filenames and content). The output needs to be in Markdown format and in Chinese.
+
+2.  **Analyze the Input Data (Batch Processing):**
+    *   I need to scan through the provided diffs to identify common patterns, significant changes, and potential breaking changes.
+
+    *   *Page 1: `amazon-bedrock.md`*
+        *   Added link to hiding older versions from `/model` picker.
+        *   Clarified the 1M context window setup wizard wording (&#34;pins models&#34; -&gt; &#34;pins either model&#34;).
+        *   *Theme:* UX improvement, clearer documentation.
+
+    *   *Page 2: `chrome.md`*
+        *   Massive rewrite/refactor of the intro and &#34;Get started&#34; section.
+        *   Moved &#34;Capabilities&#34; section (removed from top, likely moved elsewhere or condensed).
+        *   Clarified prerequisites and unsupported setups (API key, third-party providers, WSL).
+        *   Streamlined the &#34;Get started&#34; flow.
+        *   *Theme:* Improved onboarding, clearer constraints, better structure.
+
+    *   *Page 3: `claude-code-on-the-web.md`*
+        *   Clarified &#34;Environment expired&#34; behavior (VM paused vs. reclaimed).
+        *   Added warning about &#34;Unpushed commits and file edits&#34; being lost if VM is reclaimed.
+        *   *Theme:* Data loss prevention, clarifying cloud session lifecycle.
+
+    *   *Page 4: `data-usage.md`*
+        *   Clarified that deleting sessions might also delete Remote Control sessions.
+        *   *Theme:* Data management transparency.
+
+    *   *Page 5: `desktop.md`*
+        *   Clarified &#34;Auto-fix&#34; and &#34;Merge when ready&#34; behaviors for SSH/WSL sessions (permissions, squash merging).
+        *   Updated &#34;View or edit instructions and memory&#34; to explicitly mention SSH/WSL support and limitations.
+        *   Updated file pane editing capabilities (SSH Linux/WSL can edit text files now).
+        *   Added ability to remove folders from a session.
+        *   *Theme:* Feature parity/updates for SSH/WSL, better session management.
+
+    *   *Page 6: `google-vertex-ai.md`*
+        *   Same changes as `amazon-bedrock.md` (model picker link, 1M context phrasing).
+        *   *Theme:* Consistency across provider docs.
+
+    *   *Page 7: `hooks.md`*
+        *   Added `model` and `context_window` fields to hook event payloads.
+        *   Clarified `Stop` hook behavior with structured output (turn ends even if hook blocks).
+        *   Fixed example prompt (`Run the test suite` -&gt; `Run npm test`).
+        *   *Theme:* API enhancements (hooks), fixing examples.
+
+    *   *Page 8: `hooks-guide.md`*
+        *   Fixed example prompt (same as `hooks.md`).
+        *   *Theme:* Documentation fix.
+
+    *   *Page 9: `iam.md`*
+        *   Clarified impact of turning off &#34;Sign in without API key&#34; for users of other apps.
+        *   *Theme:* Security/Access control clarification.
+
+    *   *Page 10: `llm-gateway.md`*
+        *   Clarified &#34;allowedProviders&#34; behavior regarding local Cowork sessions.
+        *   *Theme:* Policy/MDM clarification.
+
+    *   *Page 11: `mcp.md`*
+        *   Major update on MCP client runtimes (v2 is now default/only on v2.1.323+).
+        *   Explained &#34;Compatibility mode&#34; (`MCP_SDK_GENERATION=v1`).
+        *   Updated status messages for pending approval/rejected servers.
+        *   Added `claude mcp reset-project-choices` command.
+        *   *Theme:* Protocol version upgrade, breaking changes via deprecation (if on old versions), new reset command.
+
+    *   *Page 12: `memory.md`*
+        *   Clarified that `.claude/rules/` in subdirectories loads on demand.
+        *   Clarified compaction behavior regarding nested rules.
+        *   *Theme:* Technical accuracy on memory loading.
+
+    *   *Page 13: `model-config.md`*
+        *   Added table row for &#34;Claude apps gateway&#34; model defaults.
+        *   Rewrote intro about how models are selected.
+        *   Moved &#34;To get the most from Fable&#34; section to a link, streamlined Fable description.
+        *   Added section on &#34;Claude Code switches back after you pick a model&#34; (explains fallback behavior).
+        *   Added `enforceAvailableModels` for skills.
+        *   *Theme:* Better error handling explanation, feature additions for Gateway, cleanup of verbose text.
+
+    *   *Page 14: `monitoring-usage.md`*
+        *   Clarified &#34;Session counter&#34; description (count active users).
+        *   Expanded `managed_settings.sources` attribute documentation.
+        *   *Theme:* Telemetry/Monitoring improvements.
+
+    *   *Page 15: `plugin-marketplaces.md`*
+        *   Changed &#34;people/your users&#34; phrasing for consistency (addressing marketplace authors).
+        *   Clarified version updates for hosted vs local marketplaces.
+        *   *Theme:* Documentation polish for marketplace authors.
+
+    *   *Page 16: `plugins.md`*
+        *   Simplified &#34;Next steps&#34;.
+        *   *Theme:* UX improvement.
+
+    *   *Page 17: `plugins-reference.md`*
+        *   Removed redundant &#34;Claude Code doesn&#39;t read it&#34; from directory listing fields.
+        *   *Theme:* Technical accuracy (implied Claude Code might read it or it doesn&#39;t matter).
+
+    *   *Page 18 &amp; 19: `skills.md` &amp; `slash-commands.md`*
+        *   Clarified command priority when names collide.
+        *   *Theme:* UX/Rules clarification.
+
+    *   *Page 20: `sub-agents.md`*
+        *   Updated `claude-code-guide` default model description.
+        *   Updated Concurrent subagent limit (defaults based on machine memory now: 64 vs 32).
+        *   Clarified which agents count towards the limit.
+        *   Improved tips for persistent memory.
+        *   *Theme:* Performance optimization (dynamic limits), model updates.
+
+    *   *Page 21: `third-party-integrations.md`*
+        *   Updated Claude apps gateway description.
+        *   Clarified `allowedProviders` for local sessions (same as `llm-gateway.md`).
+        *   *Theme:* Consistency, Gateway integration.
+
+3.  **Synthesize the Analysis:**
+
+    *   **Overall Summary:** The update focuses on improving remote session support (SSH/WSL), clarifying cloud session behavior (data loss risks), upgrading the MCP protocol integration, and refining model selection/management logic. There&#39;s a strong emphasis on documentation clarity and minor UX fixes.
+
+    *   **Key Themes:**
+        *   *Remote &amp; SSH/WSL Support:* Enhanced editing capabilities and feature parity for non-local sessions (`desktop.md`, `model-config.md`).
+        *   *Cloud Session Safety:* Explicit warnings about data loss (unpushed commits) when cloud VMs are reclaimed (`claude-code-on-the-web.md`).
+        *   *MCP Protocol Upgrade:* MCP v2 runtime is now standard, with a compatibility mode available (`mcp.md`).
+        *   *Model &amp; Hook Enhancements:* New fields in hooks for model/context, dynamic subagent limits based on RAM, and clearer model fallback explanations (`hooks.md`, `sub-agents.md`, `model-config.md`).
+        *   *Documentation Polish:* Streamlining onboarding (Chrome), clarifying policies (LLM Gateway), and fixing typos/examples.
+
+    *   **Impact Level:** **Medium**.
+        *   *Reasoning:* While most are documentation updates, there are significant behavioral changes. The MCP upgrade is technically a protocol shift (though likely handled gracefully). The warning about losing unpushed commits in the cloud is critical for users. The dynamic subagent limits and SSH/WSL file editing represent new capabilities. No explicit &#34;Breaking Change&#34; that stops code, but high operational impact.
+
+    *   **Action Items for Developers:**
+        *   1. **Review Cloud Session Workflows:** Ensure unpushed commits are handled before idle timeouts to prevent data loss.
+        *   2. **Update MCP Server Configs:** Check if `MCP_SDK_GENERATION=v1` is needed for older servers, or migrate to v2 SDK.
+        *   3. **Update Hook Scripts:** If scripts rely on the `Stop` event for structured output to continue, logic needs adjustment; otherwise, utilize new `model` and `context_window` fields.
+        *   4. **Check SSH/WSL Permissions:** Take advantage of new file editing capabilities in remote sessions.
+        *   5. **Audit Model Fallbacks:** Be aware of provider restrictions causing model switches (e.g., Bedrock 403s).
+
+4.  **Drafting the Response (in Chinese):**
+
+    *   *Summary:* 本次更新主要增强了远程和云端会话的支持（特别是 SSH/WSL 功能），升级了 MCP 协议版本，并细化了模型选择与回退机制的文档说明。重点在于提高数据安全性警示和跨平台功能的文档一致性。
+    *   *Themes:*
+        *   增强 SSH/WSL 会话体验（文件编辑、功能对等）。
+        *   云端会话数据安全警示（未提交的代码可能丢失）。
+        *   MCP 协议升级至 v2 运行时。
+        *   Hooks 与 Sub-agent 的配置增强（新增字段、动态限制）。
+        *   模型配置与第三方集成（Gateway、Bedrock 等）的细节优化。
+    *   *Impact:* Medium. 虽无代码级 Breaking Change，但云端会话的数据丢失风险和 MCP 协议变更对操作有重大影响。
+    *   *Action Items:* (Translate the English points above).
+
+5.  **Final Review against User Request:**
+    *   World-class programmer tone? Yes.
+    *   Single batch analysis? Yes.
+    *   Markdown format? Yes.
+    *   Chinese language? Yes.
+    *   Focus on what matters to developers? Yes.
+
+6.  **Refining the Output:**
+    *   Make sure the &#34;Action Items&#34; are actionable.
+    *   Ensure the technical terms (MCP, SSH, WSL, Hooks, Context Window) are used correctly in context.
+
+    *(Self-Correction during drafting)*: For the MCP part, emphasize that it affects how they might configure their environment variables if they have legacy servers. For the Cloud part, emphasize the &#34;unpushed commits&#34; risk—that&#39;s a big deal for devs.
+
+    *Final Polish of Chinese text:*
+    - Use clear headings.
+    - Bullet points should be punchy.
+    - &#34;Medium&#34; impact because of the data loss warning and potential MCP configuration needs.
+
+    (Proceed to generate output).</div>
+                </details>
+                
+            </div>
+            
+            
+            
+            <div class="source-section">
+                <h3 class="source-header">📚 Claude Code</h3>
+                <ul class="page-list">
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/amazon-bedrock.html" class="page-link">amazon-bedrock.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/chrome.html" class="page-link">chrome.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+41</span>
+                            <span class="removed">-39</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/claude-code-on-the-web.html" class="page-link">claude-code-on-the-web.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+4</span>
+                            <span class="removed">-3</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/data-usage.html" class="page-link">data-usage.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/desktop.html" class="page-link">desktop.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+18</span>
+                            <span class="removed">-9</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/google-vertex-ai.html" class="page-link">google-vertex-ai.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/hooks.html" class="page-link">hooks.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+4</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/hooks-guide.html" class="page-link">hooks-guide.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/iam.html" class="page-link">iam.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/llm-gateway.html" class="page-link">llm-gateway.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/mcp.html" class="page-link">mcp.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+26</span>
+                            <span class="removed">-35</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/memory.html" class="page-link">memory.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+3</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/model-config.html" class="page-link">model-config.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+86</span>
+                            <span class="removed">-56</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/monitoring-usage.html" class="page-link">monitoring-usage.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+7</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/plugin-marketplaces.html" class="page-link">plugin-marketplaces.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+4</span>
+                            <span class="removed">-4</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/plugins.html" class="page-link">plugins.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/plugins-reference.html" class="page-link">plugins-reference.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+5</span>
+                            <span class="removed">-5</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/skills.html" class="page-link">skills.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/slash-commands.html" class="page-link">slash-commands.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/sub-agents.html" class="page-link">sub-agents.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+11</span>
+                            <span class="removed">-10</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/third-party-integrations.html" class="page-link">third-party-integrations.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            
+        </div>
         
         <div class="batch">
             <div class="batch-header">01:45 EST</div>
