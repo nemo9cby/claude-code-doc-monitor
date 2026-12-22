@@ -118,9 +118,355 @@
 
         <header>
             <h1>Changes on 2026-12-22</h1>
-            <p class="meta">29 total changes in 2 runs</p>
+            <p class="meta">49 total changes in 3 runs</p>
         </header>
 
+        
+        <div class="batch">
+            <div class="batch-header">15:07 EST</div>
+            
+            <div class="batch-analysis">
+                <h4>🤖 AI Batch Analysis</h4>
+                <div class="batch-analysis-content"># 文档变更分析
+
+### 总体摘要
+本次更新主要引入了**Resumable Messages（可恢复消息）**功能的 Beta 版本，旨在解决长时间请求的服务器超时问题。同时，文档大幅扩充了针对 AWS、Google Cloud 和 Microsoft Foundry 等多云环境的 API 调用示例，并同步更新了所有官方 SDK 的版本号。
+
+### 关键主题
+
+*   **Resumable Messages (Beta 功能)**
+    *   新增 Beta Header `resumption-2026-10-08`，允许使用恢复令牌从中断点继续生成消息。
+    *   **关键行为变更**：启用该功能后，达到服务器超时限制将返回 `stop_reason: &#34;server_timeout&#34;` 的 200 响应，而不是抛出 `timeout_error`。
+    *   涉及流式传输逻辑更新（处理 `incomplete: true` 的内容块）以及与 Batch Processing、Web Search/Fetch 工具的交互限制说明。
+
+*   **多云平台支持增强**
+    *   为 `/messages`、`/count_tokens`、`/batches`、`/models` 和文件上传等核心端点增加了在 AWS Bedrock（SIGv4 签名）、Google Cloud (Anthropic/Google managed) 和 Microsoft Foundry 上的 cURL 调用示例。
+
+*   **SDK 版本全面升级**
+    *   所有官方 SDK（CLI, Python, TypeScript, C#, Go, Java, PHP, Ruby）均进行了版本迭代。
+    *   **Java SDK** 显著更新至 `3.27.0`（此前为 `3.26.0`），涉及 Maven/Gradle 依赖配置。
+
+### 影响等级：中等
+
+**理由：**
+虽然 SDK 更新属于常规维护，但 **Resumable Messages** 的引入是一个重要的架构变更。它改变了开发者处理长耗时任务和超时错误的方式（从异常处理转为状态检查），对于构建复杂 Agent 或需要长时间上下文处理的开发者影响显著。新增的多云示例降低了跨云集成的门槛。
+
+### 开发者行动项
+
+1.  **更新依赖**：检查并更新项目中的 SDK 版本，特别是 Java 项目需升级至 `anthropic-java:3.27.0`。
+2.  **评估超时恢复机制**：如果你的应用涉及长时间运行的代码生成或知识检索，请仔细阅读 [Resumable Messages](https://platform.claude.com/docs/en/build-with-claude/resumption) 文档，并调整错误处理逻辑以适配新的 `server_timeout` 停止原因。
+3.  **参考多云集成示例**：如果你在 AWS 或 GCP 上部署服务，参考新增的 cURL 示例以优化认证（如 AWS SIGv4）和端点配置。</div>
+                
+                <details class="reasoning-section">
+                    <summary>💭 Model Reasoning</summary>
+                    <div class="batch-analysis-content">1.  **Analyze the Request:**
+    *   **Role:** World-class programmer/doc analyst.
+    *   **Task:** Analyze 20 documentation changes as a batch.
+    *   **Output:** Concise, insightful markdown analysis in Chinese.
+    *   **Structure:** Overall Summary, Key Themes, Impact Level, Action Items.
+
+2.  **Analyze the Diff Content (Page by Page):**
+
+    *   `intro.md`: SDK version updates (Java 3.26.0 -&gt; 3.27.0). Release notes update: Added &#34;Resumable Messages&#34; (beta), &#34;Claude Enterprise cost/usage reports null values&#34;, &#34;Claude Tag Bundle credentials/domains&#34;. Removed older notes (Opus/Sonnet 5.6 notes moved/replaced, or old beta features removed from top list).
+    *   `get-started.md`: Java SDK version updates (3.26.0 -&gt; 3.27.0) in Gradle/Maven snippets.
+    *   `api/messages.md`: Added new code examples (curl) for various platforms: &#34;Claude Platform on AWS&#34;, &#34;Google Cloud (Anthropic managed)&#34;, &#34;Microsoft Foundry&#34;, &#34;Google Cloud (Google managed)&#34;. These examples show basic message usage with tools/system prompts. Note the headers include `anthropic-version: 2026-10-21`. Also, there&#39;s a mention of `resumption-2026-10-08` beta header in the files section context.
+    *   `api/messages/count_tokens.md`: Added similar platform-specific curl examples for counting tokens.
+    *   `api/messages/batches/create.md`: Added platform-specific curl examples for creating message batches.
+    *   `api/models/list.md`: Added platform-specific curl examples for listing models.
+    *   `api/beta/files/upload.md`: Added platform-specific curl examples for file uploads. Added `resumption-2026-10-08` to the list of beta headers.
+    *   `api/client-sdks.md`: Updated all SDK version numbers (CLI, Python, TS, C#, Go, Java, PHP, Ruby). Java -&gt; 3.27.0, etc.
+    *   `api/errors.md`: Added context for 403 errors related to &#34;another organization&#34; and Claude Code/Agent SDK. Added info about &#34;Resumable Messages&#34; beta (handling server timeouts via 200 response instead of timeout error).
+    *   `build-with-claude/overview.md`: Added &#34;Resumable Messages&#34; to the feature list.
+    *   `build-with-claude/text-generation.md`: Added &#34;Resumable Messages&#34; to the feature list.
+    *   `build-with-claude/streaming.md`: Added handling instructions for Resumable Messages in streaming (incomplete blocks, resumption tokens).
+    *   `build-with-claude/batch-processing.md`: Noted that Resumable Messages (beta) are *not* available in batch requests. Added `server_timeout_minutes` to the unsupported parameters list.
+    *   `build-with-claude/claude-on-amazon-bedrock.md`: Added &#34;Resumable Messages&#34; (beta) support via InvokeModel API.
+    *   `build-with-claude/claude-on-vertex-ai.md`: Updated Java SDK version. Added &#34;Resumable Messages&#34; (beta) support.
+    *   `build-with-claude/claude-in-microsoft-foundry.md`: Updated Java SDK version.
+    *   `agents-and-tools/tool-use/web-search-tool.md`: Added notes on how `max_uses` interacts with Resumable Messages (applies per request, not whole turn).
+    *   `agents-and-tools/tool-use/web-fetch-tool.md`: Added notes on `max_uses` interaction with Resumable Messages.
+    *   `agents-and-tools/mcp-connector.md`: Updated Java SDK version.
+    *   `CHANGELOG.md.md`: Added version 2.1.356 (Bug fixes and reliability improvements).
+
+3.  **Synthesize Findings:**
+
+    *   **Major Feature:** &#34;Resumable Messages&#34; (Beta) is the big headline. It allows continuing long responses after timeouts using a resumption token (`resumption-2026-10-08`). It affects error handling (server timeout becomes 200 stop_reason), streaming logic, and has limitations (not available in batches, specific behavior with tools like web search).
+    *   **SDK Updates:** Broad update across all SDKs (CLI, Python, TS, C#, Go, Java, PHP, Ruby). Specifically Java bumped to 3.27.0 in multiple pages.
+    *   **New Examples:** Massive addition of cURL examples for third-party platforms (AWS Bedrock, Google Cloud, Microsoft Foundry) across multiple API endpoints (`/messages`, `/count_tokens`, `/batches`, `/models`, `/files`). This suggests a push for multi-cloud interoperability documentation.
+    *   **Minor details:** New release notes (Tag Bundle, Analytics null values).
+
+4.  **Drafting the Analysis (Iterative refinement for &#34;World-class&#34; tone):**
+
+    *   *Summary:* This update focuses heavily on multi-cloud support documentation and the introduction of the beta &#34;Resumable Messages&#34; feature. It also standardizes SDK versions across the board.
+    *   *Themes:* 1. Resumable Messages (Beta). 2. Multi-platform examples (AWS/GCP/Azure). 3. SDK version bumps.
+    *   *Impact:* Medium. Resumable Messages changes how developers handle long-running requests/timeouts. SDK updates are standard maintenance. New docs examples are helpful but don&#39;t change runtime behavior.
+    *   *Actions:* Update SDKs. Check docs for Resumable Messages if dealing with long requests/agents.
+
+5.  **Translating to Chinese &amp; Formatting:**
+
+    *   *Summary:* 本次文档更新主要引入了“可恢复消息”功能的 Beta 版本，大幅扩充了针对 AWS、Google Cloud 和 Microsoft Foundry 的 API 调用示例，并更新了所有官方 SDK 的版本号。
+    *   *Themes:*
+        *   **Resumable Messages (Beta):** 新增了针对长时间运行请求的超时恢复机制，涉及新的 Header (`resumption-2026-10-08`) 和流式处理逻辑变更。
+        *   **多平台支持增强:** 为 Messages API、Token 计数、文件上传等端点补充了 AWS Bedrock、Google Cloud (Anthropic/Google managed) 和 Microsoft Foundry 的 cURL 示例。
+        *   **SDK 版本同步:** 所有语言的 SDK (CLI, Python, TS, C#, Go, Java, PHP, Ruby) 均有版本号更新（Java 3.26.0 -&gt; 3.27.0）。
+    *   *Impact:* **中等 (Medium)**。引入了 Beta 级别的新功能，改变了长请求的超时处理策略；SDK 更新属于常规维护；多平台文档完善对迁移集成有帮助。
+    *   *Action Items:*
+        *   升级项目依赖的 SDK 版本（特别是 Java 至 3.27.0）。
+        *   若应用处理长时间运行的 Agent 或知识工作，评估并测试“Resumable Messages”功能的适用性。
+        *   参考新增的多平台 cURL 示例，优化在 AWS 或 GCP 上的集成代码。
+
+6.  **Final Review against constraints:**
+    *   Concise? Yes.
+    *   Insightful? Yes, identified the specific beta feature and the multi-cloud push.
+    *   Markdown? Yes.
+    *   Focus on dev impact? Yes.
+    *   Chinese? Yes.
+
+    *(Self-Correction during drafting)*: Ensure the distinction between &#34;Anthropic managed&#34; and &#34;Google managed&#34; in the examples is noted, though &#34;Multi-platform support&#34; covers it sufficiently. Emphasize the error handling change (timeout error vs 200 stop reason) as it&#39;s critical for robust dev implementations.
+
+7.  **Final Output Generation.** (Matches the thought process above).</div>
+                </details>
+                
+            </div>
+            
+            
+            
+            <div class="source-section">
+                <h3 class="source-header">📚 Anthropic API</h3>
+                <ul class="page-list">
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/intro.html" class="page-link">intro.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+4</span>
+                            <span class="removed">-4</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/get-started.html" class="page-link">get-started.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/messages.html" class="page-link">api/messages.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+29</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/messages/count_tokens.html" class="page-link">api/messages/count_tokens.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+13</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/messages/batches/create.html" class="page-link">api/messages/batches/create.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+9</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/models/list.html" class="page-link">api/models/list.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+9</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/beta/files/upload.html" class="page-link">api/beta/files/upload.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+11</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/client-sdks.html" class="page-link">api/client-sdks.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+8</span>
+                            <span class="removed">-8</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/errors.html" class="page-link">api/errors.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/overview.html" class="page-link">build-with-claude/overview.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/text-generation.html" class="page-link">build-with-claude/text-generation.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/streaming.html" class="page-link">build-with-claude/streaming.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+5</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/batch-processing.html" class="page-link">build-with-claude/batch-processing.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+3</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/claude-on-amazon-bedrock.html" class="page-link">build-with-claude/claude-on-amazon-bedrock.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/claude-on-vertex-ai.html" class="page-link">build-with-claude/claude-on-vertex-ai.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+4</span>
+                            <span class="removed">-3</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/claude-in-microsoft-foundry.html" class="page-link">build-with-claude/claude-in-microsoft-foundry.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+3</span>
+                            <span class="removed">-3</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/agents-and-tools/tool-use/web-search-tool.html" class="page-link">agents-and-tools/tool-use/web-search-tool.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/agents-and-tools/tool-use/web-fetch-tool.html" class="page-link">agents-and-tools/tool-use/web-fetch-tool.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/agents-and-tools/mcp-connector.html" class="page-link">agents-and-tools/mcp-connector.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+3</span>
+                            <span class="removed">-3</span>
+                        </span>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="source-section">
+                <h3 class="source-header">📚 Claude Code GitHub</h3>
+                <ul class="page-list">
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code-github/CHANGELOG.md.html" class="page-link">CHANGELOG.md.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            
+                        </span>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            
+        </div>
         
         <div class="batch">
             <div class="batch-header">08:21 EST</div>
