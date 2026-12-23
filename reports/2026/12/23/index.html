@@ -118,9 +118,272 @@
 
         <header>
             <h1>Changes on 2026-12-23</h1>
-            <p class="meta">8 total changes in 1 run</p>
+            <p class="meta">18 total changes in 2 runs</p>
         </header>
 
+        
+        <div class="batch">
+            <div class="batch-header">15:23 EST</div>
+            
+            <div class="batch-analysis">
+                <h4>🤖 AI Batch Analysis</h4>
+                <div class="batch-analysis-content">1. **Overall Summary**
+本次更新主要是基础设施维护（批量替换了文档中图片的 CDN 链接），同时新增了若干 API 错误码以支持企业级合规功能，并对 CLI 参数和后台任务的行为进行了澄清。
+
+2. **Key Themes across pages**
+*   **图床资源迁移**：约 6 个页面（`data-usage`, `devcontainer`, `hooks`, `memory`, `plugins` 等）仅更新了图片 URL，属于后端资源迁移，无功能变更。
+*   **企业级合规与错误处理**：API 文档新增了 5 个错误码（400/503），涉及访问透明度、人工审查豁免、存储审批及授权检查，反映了企业用户对合规控制的需求增强。
+*   **CI/CD 安全最佳实践**：GitHub Actions 文档更新了跨仓库共享密钥的建议，明确推荐使用“服务账户密钥”而非 OAuth 令牌，以避免因人员变动导致的服务中断。
+*   **CLI 行为精确化**：`--strict-mcp-config` 的描述进行了修正，明确了该标志不会阻止加载内置的 `claude-artifacts` 服务器；Headless 模式下后台任务的超时逻辑描述也更准确。
+
+3. **Impact level**
+**Low**。大部分更改仅为视觉资源更新。虽然新增了 API 错误码，但这主要是为了增强错误反馈的颗粒度，而非破坏性变更。CLI 的澄清属于文档修复，不影响现有逻辑。
+
+4. **Action items for developers**
+*   **更新 API 错误处理逻辑**：请在客户端代码中增加对新错误码（如 `access_transparency_not_approved`, `storage_not_approved`）的处理，以便在企业级合规场景下向用户提供更准确的反馈。
+*   **审查 MCP 配置**：如果你在使用 `--strict-mcp-config` 试图隔离 MCP 服务器，请注意内置的 `claude-artifacts` 服务器仍会默认加载，除非显式关闭。
+*   **优化 GitHub Actions 认证**：检查你的 CI/CD 工作流，如果跨仓库共享密钥，建议遵循文档建议改用工作区级别的 Service Account Key，以提高稳定性。
+*   **关注后台任务超时**：若依赖 Headless 模式（`claude -p`）运行长耗时任务，请重新阅读关于 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` 的更新说明，以理解后台任务确切的终止条件。</div>
+                
+                <details class="reasoning-section">
+                    <summary>💭 Model Reasoning</summary>
+                    <div class="batch-analysis-content">1.  **Analyze the Request:**
+    *   **Role:** World-class programmer/documentation analyst.
+    *   **Task:** Analyze a batch of 10 documentation pages for changes.
+    *   **Output Format:** Markdown (concise, insightful).
+    *   **Language:** Chinese (requested in the system prompt).
+    *   **Input:** 10 specific pages with diffs (CLI reference, data usage, devcontainer, github-actions, headless, hooks, memory, plugins, API messages, API files upload).
+
+2.  **Analyze Each Page:**
+
+    *   **cli-reference.md:**
+        *   *Change:* Added clarification to `--strict-mcp-config`. It now states that the built-in `claude-artifacts` server is still loaded unless explicitly turned off.
+        *   *Implication:* Developers using strict MCP config won&#39;t lose artifact functionality by default.
+
+    *   **data-usage.md:**
+        *   *Change:* Updated an image URL (CDN link change).
+        *   *Implication:* Visual update only, likely infrastructure migration.
+
+    *   **devcontainer.md:**
+        *   *Change:* Updated an image URL (CDN link change).
+        *   *Implication:* Visual update only.
+
+    *   **github-actions.md:**
+        *   *Change:* Refined advice on authentication for shared secrets. Explicitly suggests using &#34;service account keys&#34; scoped to a workspace instead of just &#34;API key&#34; or &#34;OAuth token&#34;.
+        *   *Implication:* Better guidance for enterprise/CI environments to avoid token tie-in to specific users.
+
+    *   **headless.md:**
+        *   *Change:* Refined behavior description for background work waiting. Clarified that background work stops *after* Claude&#39;s turn, not just after idle time. Clarified exceptions to the 10-minute cap (loop wakeups, running commands). Updated env var usage instruction.
+        *   *Implication:* More predictable behavior for CLI automation and background processes.
+
+    *   **hooks.md:**
+        *   *Change:* Updated two image URLs (CDN link changes).
+        *   *Implication:* Visual updates only.
+
+    *   **memory.md:**
+        *   *Change:* Updated an image URL (CDN link change).
+        *   *Implication:* Visual update only.
+
+    *   **plugins.md:**
+        *   *Change:* Updated two image URLs (CDN link changes).
+        *   *Implication:* Visual updates only.
+
+    *   **api/messages.md:**
+        *   *Change:* Added several new error codes:
+            *   `access_transparency_not_approved` (400)
+            *   `human_review_exemption_not_approved` (400)
+            *   `storage_not_approved` (400)
+            *   `authorization_check_inconclusive` (503)
+            *   `authorization_check_unavailable` (503)
+        *   *Implication:* Enterprise/Governance features. Error handling needs to account for these new scenarios regarding approvals and permissions.
+
+    *   **api/beta/files/upload.md:**
+        *   *Change:* Alphabetically sorted the list of beta headers (moved `&#34;resumption-2026-10-08&#34;` up).
+        *   *Implication:* Cleanup/formatting, no functional change.
+
+3.  **Synthesize Key Themes:**
+    *   *Infrastructure:* Bulk of changes are CDN URL updates for diagrams (approx. 6 pages). Likely a backend migration to a new image hosting path (`gL7ZNMqlDOLl_1GR` seems to be the new ID replacing various old ones).
+    *   *Enterprise/Governance:* New error codes in the API (`api/messages.md`) relate to access transparency, human review exemptions, and storage approvals. The GitHub Actions update also favors service accounts for stability.
+    *   *Behavioral Clarifications:* CLI and Headless docs got clearer definitions on how strict MCP works and how background wait times behave.
+
+4.  **Determine Impact Level:**
+    *   *Low/Medium:* Most changes are cosmetic (CDN links). However, the new API error codes and the specific clarification on `--strict-mcp-config` are developer-relevant.
+    *   *Decision:* **Low** to **Medium**. It&#39;s mostly maintenance (images), but the API error codes are worth noting for enterprise users, and the CLI/MCP fix might prevent confusion.
+
+5.  **Draft Action Items:**
+    *   Update error handling for API calls to include the new 400/503 error codes.
+    *   Consider updating CI/CD authentication to use service account keys as per the new best practice.
+    *   Be aware that `--strict-mcp-config` doesn&#39;t kill artifacts by default.
+
+6.  **Translate to Chinese &amp; Format:**
+
+    *   *Summary:* 本次更新主要是图床迁移（CDN 链接更新）和少量的 API/功能行为澄清。
+    *   *Themes:* 图床资源迁移, 企业级合规与错误处理, CI/CD 最佳实践建议, CLI 行为精确化。
+    *   *Impact:* Low (Low/Medium). Mainly maintenance, but new API errors need handling.
+    *   *Action Items:* Handle new API errors, check `--strict-mcp-config`, use service account keys in CI.
+
+7.  **Refine the Output (Self-Correction):**
+    *   Make sure to highlight the specific error codes added.
+    *   Clarify that the image changes are purely cosmetic.
+    *   Ensure the tone is professional and concise.
+
+    *Drafting the response:*
+    1.  **Overall Summary:** 文档主要进行了图床 CDN 链接的批量更新（约 6 个页面），并新增了 API 错误码以支持企业级合规功能，同时澄清了 CLI 配置和后台任务的行为细节。
+    2.  **Key Themes:**
+        *   **图床迁移**：大部分变更（`data-usage`, `devcontainer`, `hooks`, `memory`, `plugins`）均为静态资源 URL 的替换，不影响功能。
+        *   **企业级合规与权限**：API 文档新增了 5 个与访问透明度、人工审查豁免及存储审批相关的错误码（400/503）。
+        *   **CI/CD 认证优化**：GitHub Actions 文档建议跨仓库共享密钥时，使用工作区级别的“服务账户密钥”而非 OAuth 令牌。
+        *   **行为澄清**：`--strict-mcp-config` 现在明确内置的 `claude-artifacts` 服务器仍会被加载；Headless 模式下的后台任务等待逻辑描述更精确。
+    3.  **Impact:** **Low**。主要是基础设施维护（图片迁移），但 API 集成者需关注新增的错误码，CLI 用户需注意 MCP 配置的细微变化。
+    4.  **Action Items:**
+        *   **API 错误处理**：在 API 客户端中新增对 `access_transparency_not_approved`、`human_review_exemption_not_approved` 等错误码的处理逻辑。
+        *   **CLI 配置审查**：若使用 `--strict-mcp-config`，请注意它不会自动禁用 artifacts 服务器。
+        *   **CI/CD 安全配置**：建议将 GitHub Actions 的认证方式迁移至工作区绑定的服务账户密钥，以确保权限的持久性。
+        *   **后台任务脚本**：使用 Headless 模式处理后台任务时，参考更新后的 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` 环境变量说明。
+
+8.  **Final Polish:** Check against constraints. Markdown format? Yes. Concise? Yes. Chinese? Yes.
+
+    *One minor detail check:* The `api/beta/files/upload.md` change is just sorting. I can group it under &#34;formatting/tech debt&#34; or just ignore it as it&#39;s minor, but since I mentioned &#34;bulk CDN updates&#34;, I&#39;ll acknowledge it&#39;s mostly images. Actually, I should mention it&#39;s purely formatting to be precise.
+
+    *Re-evaluating `headless.md`:* The change is slightly significant for automation. It clarifies when the timeout starts (after Claude&#39;s turn, not just idle). I&#39;ll keep it in Action Items.
+
+    *Re-evaluating `github-actions.md`:* The change from &#34;API key&#34; to &#34;Service account key&#34; is a specific recommendation improvement. Worth noting.
+
+    *Re-evaluating `cli-reference.md`:* &#34;Claude Code can still load the built-in `claude-artifacts` server&#34;. This is important because users might think `--strict` means *nothing* else loads.
+
+    Okay, ready to generate.</div>
+                </details>
+                
+            </div>
+            
+            
+            
+            <div class="source-section">
+                <h3 class="source-header">📚 Claude Code</h3>
+                <ul class="page-list">
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/cli-reference.html" class="page-link">cli-reference.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/data-usage.html" class="page-link">data-usage.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/devcontainer.html" class="page-link">devcontainer.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/github-actions.html" class="page-link">github-actions.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/headless.html" class="page-link">headless.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/hooks.html" class="page-link">hooks.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/memory.html" class="page-link">memory.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/plugins.html" class="page-link">plugins.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="source-section">
+                <h3 class="source-header">📚 Anthropic API</h3>
+                <ul class="page-list">
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/messages.html" class="page-link">api/messages.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+10</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/beta/files/upload.html" class="page-link">api/beta/files/upload.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            
+                            
+                        </span>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            
+        </div>
         
         <div class="batch">
             <div class="batch-header">01:54 EST</div>
