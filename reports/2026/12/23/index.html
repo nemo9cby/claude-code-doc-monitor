@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026-12-23 - Documentation Changes</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --text-color: #eee;
+            --accent: #0f3460;
+            --add-text: #4ade80;
+            --del-text: #f87171;
+            --time-color: #60a5fa;
+        }
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-color: #f5f5f5;
+                --card-bg: #fff;
+                --text-color: #333;
+                --accent: #e0e0e0;
+                --add-text: #155724;
+                --del-text: #721c24;
+                --time-color: #2563eb;
+            }
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { margin-bottom: 2rem; }
+        h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .meta { color: #888; }
+        .batch { margin-bottom: 2rem; }
+        .batch-header {
+            color: var(--time-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--accent);
+        }
+        .page-list { list-style: none; }
+        .page-item {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-item:hover { background: var(--accent); }
+        .page-link {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .page-summary { color: #888; font-size: 0.9rem; }
+        .added { color: var(--add-text); }
+        .removed { color: var(--del-text); }
+        a { color: #60a5fa; }
+        .back-link { margin-bottom: 1rem; display: inline-block; }
+        .page-item-content { flex: 1; }
+        .page-analysis {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 0.25rem;
+        }
+        .source-section {
+            margin-bottom: 1.5rem;
+        }
+        .source-header {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #8b5cf6;
+        }
+        .batch-analysis {
+            background: var(--card-bg);
+            border-left: 3px solid #22c55e;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin: 0.75rem 0 1rem 0;
+        }
+        .batch-analysis h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        .batch-analysis-content {
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .reasoning-section {
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--accent);
+            font-size: 0.85rem;
+            color: #888;
+        }
+        .reasoning-section summary {
+            cursor: pointer;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../../../index.html" class="back-link">&larr; All reports</a>
+
+        <header>
+            <h1>Changes on 2026-12-23</h1>
+            <p class="meta">8 total changes in 1 run</p>
+        </header>
+
+        
+        <div class="batch">
+            <div class="batch-header">01:54 EST</div>
+            
+            <div class="batch-analysis">
+                <h4>🤖 AI Batch Analysis</h4>
+                <div class="batch-analysis-content">### 1. Overall Summary (总体概述)
+此次文档更新标志着文档策略的重大转变，将“Claude 5.5 之后”的模型行为确立为默认标准，而将 Claude 5.5 及更早模型的行为降级为“遗留/早期模型”参考。重点重写了结构化输出（Structured Outputs）的保证机制、流式传输细节及错误处理流程，要求开发者调整代码以适应新的行为模式。
+
+### 2. Key Themes across pages (关键主题)
+*   **默认模型代际转变：** 全局移除了“On models later than Claude 5.5”这一限定短语。这意味着文档现在默认描述的是最新模型（如 Claude 3.7 Sonnet 等）的行为，旧版（5.5及更早）的特殊行为被移动到特定的子章节（如 `earlier-models`）。
+*   **结构化输出可靠性下调：** 旧文档承诺结构化输出“Always valid（总是有效）”，新文档明确指出“在极少数情况下响应可能不匹配 schema”，并强调必须检查 `stop_reason`（特别是 `schema_enforcement_failed`）。
+*   **流式传输行为明确化：** 新增并细化了关于流式传输的描述，详细说明了 `ping` 事件（间隔可达 30 秒）、不同数据类型的分块策略（如长字符串、枚举值可能一次性到达）以及严格工具调用的缓冲行为。
+*   **错误处理统一化：** 将针对特定版本的错误代码（如 `schema_compilation_rate_limit_exceeded`）和编译问题的解释进行了泛化，并统一了链接指向（指向 `schema-rules` 而非特定模型版本页面）。
+
+### 3. Impact level (影响程度)
+**Medium (中等)**
+*   **理由：** 虽然 API 接口本身没有发生破坏性变更，但“心理模型”和可靠性契约发生了重要变化。开发者不能再盲目信任结构化输出“永远”符合 JSON Schema，必须增加对 `stop_reason` 的检查以捕获罕见的验证失败。此外，流式传输的行为描述更加具体，可能会影响客户端的超时设置和解析逻辑。
+
+### 4. Action items for developers (开发者行动项)
+*   **检查 Stop Reason：** 在处理结构化输出响应时，务必检查 `stop_reason`。不要假设 200 状态码总是意味着有效的 JSON，需处理 `schema_enforcement_failed` 等情况。
+*   **调整流式超时设置：** 鉴于文档提到流式传输中 `ping` 事件间隔可能长达 30 秒，请确保客户端的空闲超时设置大于 30 秒，以避免连接意外断开。
+*   **验证 JSON 防御性编程：** 即使使用了结构化输出，也要在代码中保留 JSON 解析逻辑，不要依赖 API 100% 的语法保证，特别是对于字符串长度或非标准关键字。
+*   **审查遗留模型依赖：** 如果你的应用明确依赖 Claude 5.5 的特定行为（如特定的枚举值大小写或语法编译机制），请查阅新的“早期模型”章节，确认这些行为是否依然适用。</div>
+                
+                <details class="reasoning-section">
+                    <summary>💭 Model Reasoning</summary>
+                    <div class="batch-analysis-content">1.  **Analyze the Request:**
+    *   **Role:** World-class programmer analyzing documentation changes.
+    *   **Format:** Markdown, concise, insightful.
+    *   **Scope:** Single batch analysis of 8 changed pages.
+    *   **Focus:** What matters to developers.
+    *   **Language:** Chinese (as requested in the system prompt &#34;请用中文回复&#34;).
+
+2.  **Analyze the Changes (Page by Page):**
+
+    *   **`api/errors.md`:**
+        *   *Changes:* Removed a specific paragraph about &#34;models later than Claude 5.5&#34; returning 200 with `stop_reason: &#34;schema_enforcement_failed&#34;`. Updated references for 429 and 529 errors regarding `schema_compilation_rate_limit_exceeded` and schema compilation. Changed links from &#34;later-models&#34; to &#34;schema-rules&#34;.
+        *   *Insight:* There&#39;s a shift in how schema enforcement and compilation errors are described. It seems the distinction between &#34;later models&#34; and older ones regarding specific error handling is being smoothed out or generalized.
+
+    *   **`build-with-claude/streaming.md`:**
+        *   *Changes:* Removed &#34;On models later than Claude 5.5...&#34; context from strict tool call descriptions. Updated the interrupt/resume logic section to remove &#34;models later than Claude 5.5&#34; specific phrasing, making it general for structured outputs.
+        *   *Insight:* Behavior previously described as unique to &#34;later models&#34; is now being treated as standard behavior or the documentation is being simplified to apply to current standard models without explicit versioning calls in these specific contexts.
+
+    *   **`build-with-claude/batch-processing.md`:**
+        *   *Changes:* Rewrote the section about results that don&#39;t match the schema. Instead of focusing on &#34;models later than Claude 5.5&#34; having a specific result type, it now advises generally to check stop reasons for structured outputs and links to a new troubleshooting section.
+        *   *Insight:* Consolidation of error handling guidance.
+
+    *   **`build-with-claude/structured-outputs.md`:**
+        *   *Changes:* *Major changes here.*
+            *   Added a new section &#34;If you use Claude 5.5 or an earlier model, see...&#34; linking to &#34;earlier-models&#34;. This suggests &#34;later models&#34; are becoming the *default* context for this page, and older models are the exception.
+            *   Removed the &#34;How structured outputs work&#34; section explicitly differentiating between 5.5 and later models regarding guarantees. It now simply states &#34;In rare cases, a response might not match your schema&#34; and points to troubleshooting.
+            *   Added a &#34;Streaming structured outputs&#34; section detailing exactly how data arrives (ping events, large strings, lists of strings). This looks like new content or significant consolidation.
+            *   Updated &#34;Considerations&#34; section significantly.
+        *   *Insight:* This is the core of the update. The default model behavior has shifted (likely to the &#34;later&#34; generation, perhaps Claude 3.7 Sonnet or similar logic where the &#34;later&#34; behavior is now standard). The documentation treats the &#34;later models&#34; behavior as the baseline and pushes older model docs to a separate sub-page. It clarifies streaming behavior for the current default models.
+
+    *   **`build-with-claude/working-with-messages.md`:**
+        *   *Changes:* Updated link target for `enum` value capitalization from general troubleshooting to specifically &#34;earlier-models#enum-value-casing&#34;.
+        *   *Insight:* Reinforces the idea that the current page describes the *new* behavior (where enum casing might be strict?) and older models had quirks handled elsewhere. Wait, looking at the text: &#34;apart from capitalization on Claude 5.5 and earlier models&#34;. This implies the *current* page describes models *after* 5.5, where casing is likely enforced correctly or differently.
+
+    *   **`agents-and-tools/tool-use/tool-search-tool.md`:**
+        *   *Changes:* Moved the grammar compilation explanation to a &#34;Claude 5.5 and earlier models&#34; context.
+        *   *Insight:* Consistent with the theme: The &#34;later model&#34; behavior (which doesn&#39;t recompile grammar on deferred tools) is now the norm/standard description, and the old behavior is sectioned off.
+
+    *   **`agents-and-tools/tool-use/fine-grained-tool-streaming.md`:**
+        *   *Changes:* Removed &#34;On models later than Claude 5.5...&#34; prefix.
+        *   *Insight:* The behavior described (strict tool input arriving in larger parts) is now the documented standard behavior, not a version-specific feature.
+
+    *   **`CHANGELOG.md.md`:**
+        *   *Changes:* Version 2.1.357 - &#34;Bug fixes and reliability improvements&#34;.
+        *   *Insight:* Contextual wrapper for the changes.
+
+3.  **Synthesize the Themes:**
+
+    *   **Theme 1: Default Model Version Shift.** The most significant change is the removal of &#34;On models later than Claude 5.5...&#34; qualifiers. The documentation now treats the &#34;later&#34; behavior as the *default* behavior. References to Claude 5.5 and earlier are now treated as legacy (&#34;If you use Claude 5.5 or an earlier model...&#34;).
+    *   **Theme 2: Structured Outputs &amp; Streaming Clarity.** There&#39;s a major rewrite of how structured outputs work, specifically regarding streaming (ping events, buffering) and error handling (stop reasons). The guarantees have shifted from &#34;Always valid&#34; (on old models) to &#34;In rare cases might not match&#34; on the new standard, requiring developers to check stop reasons.
+    *   **Theme 3: Error Handling Unification.** Error codes and schema enforcement failure handling are streamlined across the docs.
+
+4.  **Determine Impact Level:**
+
+    *   **Impact: Medium to High.**
+    *   *Reasoning:* This isn&#39;t just a typo fix. It represents a fundamental shift in the &#34;default&#34; mental model for developers using the API. If they were relying on the guarantees of Claude 5.5 (which were &#34;Always valid&#34;, &#34;No JSON parsing errors&#34;), they need to know that the &#34;new default&#34; (likely the latest models) behave slightly differently (rare failures, specific stop reasons, different streaming behavior). However, it&#39;s not &#34;Breaking&#34; in the code sense (API endpoints didn&#39;t change), but it changes the *operational expectations* and reliability contracts developers must enforce in their code (checking stop reasons).
+
+5.  **Draft Action Items:**
+
+    *   Update error handling code to check `stop_reason` specifically for structured outputs.
+    *   Review streaming implementation for structured outputs (expect `ping` events, larger chunks).
+    *   Be aware that &#34;Always valid JSON&#34; is no longer the guarantee for the default models; schema mismatches can return 200 with specific stop reasons.
+    *   Check if you are explicitly targeting legacy models (5.5) if you relied on specific grammar compilation behaviors.
+
+6.  **Translate to Chinese &amp; Format:**
+
+    *   *Summary:* 此次文档更新标志着文档策略的重大转变，将“Claude 5.5 之后”的模型行为确立为默认标准，并将旧版模型行为归档为遗留参考。重点更新了结构化输出的保证机制和流式传输行为的细节。
+    *   *Themes:*
+        *   默认模型代际转变：去除了“Models later than Claude 5.5”的限定词，意味着新模型（如 3.7 Sonnet 等）的行为现在是主要文档描述的对象。
+        *   结构化输出的可靠性调整：从“总是有效”转变为“极少情况下可能不匹配”，强调开发者必须检查 `stop_reason`。
+        *   流式传输行为明确：详细说明了结构化输出在流式传输时的分块行为和 `ping` 事件。
+    *   *Impact:* Medium. 主要是思维模型的变化，API 接口未变，但错误处理逻辑需要增强。
+    *   *Action Items:*
+        *   检查结构化输出的错误处理逻辑，务必检查 `stop_reason`。
+        *   调整流式传输的超时设置（应对 30秒的 ping 间隔）。
+        *   意识到不再默认保证“零解析错误”，需对 JSON 验证进行防御性编程。
+
+7.  **Refine the Output (Self-Correction):**
+    *   Make sure to emphasize that the &#34;Structured Outputs&#34; page was heavily rewritten.
+    *   Clarify that the &#34;Later models&#34; behavior is now the &#34;New normal&#34;.
+    *   Ensure the distinction between &#34;Breaking code&#34; vs &#34;Breaking mental model&#34; is clear. The user asked for &#34;Impact level&#34;, so &#34;Medium&#34; is safe because existing code won&#39;t crash, but it might miss edge cases now documented.
+
+8.  **Final Polish (Chinese):**
+    *   Summary: 此次更新主要调整了文档的默认语境，将“Claude 5.5 之后”的模型行为作为默认标准，并将旧版模型（5.5 及更早）的特定行为移至单独章节。重点重写了结构化输出的工作原理、流式传输细节及错误处理机制。
+    *   Themes: 默认模型版本更新、结构化输出保证机制变更、流式传输细节补充。
+    *   Impact: Medium. 主要是对 API 行为预期的调整，要求更严格的错误处理。
+    *   Actions: 检查 stop reason, 调整超时, 验证 JSON.
+
+    *(Self-Correction during drafting Action Items)*: The doc specifically mentions `schema_enforcement_failed` or similar stop reasons. I should mention checking that.
+
+    Let&#39;s write it out.</div>
+                </details>
+                
+            </div>
+            
+            
+            
+            <div class="source-section">
+                <h3 class="source-header">📚 Anthropic API</h3>
+                <ul class="page-list">
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/api/errors.html" class="page-link">api/errors.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-3</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/streaming.html" class="page-link">build-with-claude/streaming.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/batch-processing.html" class="page-link">build-with-claude/batch-processing.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/structured-outputs.html" class="page-link">build-with-claude/structured-outputs.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+21</span>
+                            <span class="removed">-15</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/build-with-claude/working-with-messages.html" class="page-link">build-with-claude/working-with-messages.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/agents-and-tools/tool-use/tool-search-tool.html" class="page-link">agents-and-tools/tool-use/tool-search-tool.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+2</span>
+                            <span class="removed">-2</span>
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="anthropic-api/agents-and-tools/tool-use/fine-grained-tool-streaming.html" class="page-link">agents-and-tools/tool-use/fine-grained-tool-streaming.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="source-section">
+                <h3 class="source-header">📚 Claude Code GitHub</h3>
+                <ul class="page-list">
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code-github/CHANGELOG.md.html" class="page-link">CHANGELOG.md.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            
+                        </span>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            
+        </div>
+        
+    </div>
+</body>
+</html>
