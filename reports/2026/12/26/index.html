@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026-12-26 - Documentation Changes</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --text-color: #eee;
+            --accent: #0f3460;
+            --add-text: #4ade80;
+            --del-text: #f87171;
+            --time-color: #60a5fa;
+        }
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-color: #f5f5f5;
+                --card-bg: #fff;
+                --text-color: #333;
+                --accent: #e0e0e0;
+                --add-text: #155724;
+                --del-text: #721c24;
+                --time-color: #2563eb;
+            }
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { margin-bottom: 2rem; }
+        h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .meta { color: #888; }
+        .batch { margin-bottom: 2rem; }
+        .batch-header {
+            color: var(--time-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--accent);
+        }
+        .page-list { list-style: none; }
+        .page-item {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-item:hover { background: var(--accent); }
+        .page-link {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .page-summary { color: #888; font-size: 0.9rem; }
+        .added { color: var(--add-text); }
+        .removed { color: var(--del-text); }
+        a { color: #60a5fa; }
+        .back-link { margin-bottom: 1rem; display: inline-block; }
+        .page-item-content { flex: 1; }
+        .page-analysis {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 0.25rem;
+        }
+        .source-section {
+            margin-bottom: 1.5rem;
+        }
+        .source-header {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #8b5cf6;
+        }
+        .batch-analysis {
+            background: var(--card-bg);
+            border-left: 3px solid #22c55e;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin: 0.75rem 0 1rem 0;
+        }
+        .batch-analysis h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        .batch-analysis-content {
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .reasoning-section {
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--accent);
+            font-size: 0.85rem;
+            color: #888;
+        }
+        .reasoning-section summary {
+            cursor: pointer;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../../../index.html" class="back-link">&larr; All reports</a>
+
+        <header>
+            <h1>Changes on 2026-12-26</h1>
+            <p class="meta">2 total changes in 1 run</p>
+        </header>
+
+        
+        <div class="batch">
+            <div class="batch-header">03:24 EST</div>
+            
+            <div class="batch-analysis">
+                <h4>🤖 AI Batch Analysis</h4>
+                <div class="batch-analysis-content">以下是对文档变更的简要分析：
+
+### 1. 总体摘要
+本次文档更新主要针对 MCP (Model Context Protocol) 服务器的运行行为进行了澄清和规范，重点说明了 Worktree 会话中的上下文环境、桌面应用多实例并发的潜在冲突，以及权限规则的精确描述。
+
+### 2. 关键主题
+*   **Worktree 会话隔离**：明确了在开启 Worktree 模式时，MCP 服务器通常在主检出目录启动，而非 worktree 目录。`CLAUDE_PROJECT_DIR` 变量指向服务器实际启动的文件夹。
+*   **多实例并发警告**：指出了桌面应用可能同时运行同一个 MCP 服务器的多个副本（例如分别用于 Chat、Cowork 和 Code 标签页）。
+*   **资源访问控制细化**：微调了 `deny` 规则的描述，强调拒绝 `ReadMcpResourceTool` 会影响所有服务器的资源读取，包括已允许技能的支持文件。
+
+### 3. 影响等级：中等
+**理由**：关于“多实例运行”的警告至关重要。如果开发者编写的 MCP 服务器使用了固定端口、锁文件或单一数据文件，在桌面应用的多场景并发下极大概率会发生端口冲突或数据损坏，这直接关系到工具的稳定性。
+
+### 4. 开发者行动项
+*   **检查并发兼容性**：审查您的 MCP 服务器代码，确保支持同时运行多个实例。必须避免使用固定端口号或共享锁文件，请改用动态端口分配或进程隔离机制。
+*   **适配 Worktree 路径逻辑**：如果您在 Worktree 环境下工作，请确保工具逻辑依赖 `CLAUude_PROJECT_DIR` 环境变量来正确解析路径，而非假设总是当前目录。
+*   **使用 CLI 参数覆盖行为**：若需强制服务器在 worktree 中运行，请使用终端命令 `claude --worktree` 启动会话。
+*   **审查资源权限策略**：如果您配置了严格的 `deny` 规则，请意识到这可能会意外拦截已允许技能的辅助支持文件。</div>
+                
+                <details class="reasoning-section">
+                    <summary>💭 Model Reasoning</summary>
+                    <div class="batch-analysis-content">1.  **Analyze the Request**:
+    *   **Role**: World-class programmer analyzing documentation changes.
+    *   **Task**: Analyze a batch of 2 pages (`desktop.md`, `mcp.md`) and summarize.
+    *   **Output Format**: Markdown, concise, insightful, Chinese language.
+    *   **Specific Sections Required**: Overall Summary, Key Themes, Impact Level with reasoning, Action items (max 5).
+
+2.  **Analyze the Changes**:
+
+    *   **Page: `desktop.md` (+4/-0)**
+        *   *Change 1 (Worktree sessions)*: Added a section explaining where MCP servers start in a worktree session.
+            *   *Details*: With **Worktree** on, stdio MCP servers (from `.mcp.json`, `~/.claude.json`, plugins) usually start in the *main* checkout.
+            *   *Exception*: Some sessions (like SSH on a subfolder) start them in the worktree.
+            *   *Env Var*: `CLAUDE_PROJECT_DIR` points to the folder where the server starts.
+            *   *Solution*: To force servers to run in the worktree, use `claude --worktree` in the terminal.
+        *   *Change 2 (Multiple server instances)*: Added a note about Desktop running multiple copies of servers from `claude_desktop_config.json`.
+            *   *Scenario*: Chat, Cowork, and Code tab might run different instances simultaneously.
+            *   *Warning*: If the server uses a fixed port, lock file, data file, or background sync, it *must* support side-by-side execution.
+
+    *   **Page: `mcp.md` (+1/-1)**
+        *   *Change 1 (Resource reads/deny rules)*: Clarified the behavior of `deny` rules regarding resource reads.
+            *   *Old*: &#34;With `deny` rules, normal resource reads... are still allowed. To stop Claude from reading any server&#39;s resources... deny `ReadMcpResourceTool`.&#34;
+            *   *New*: &#34;With `deny` rules, normal resource reads... are still allowed. To block those on every server, along with the supporting files of skills you allow, deny `ReadMcpResourceTool`.&#34;
+            *   *Interpretation*: Slight clarification to ensure developers understand that denying `ReadMcpResourceTool` affects *everything*, including resources for allowed skills. It emphasizes the scope of blocking.
+
+3.  **Synthesize the Analysis**:
+
+    *   **Overall Summary**: The updates focus on clarifying the behavior of Model Context Protocol (MCP) servers, specifically regarding execution context in Worktree sessions, concurrent instance management, and security rule behavior.
+
+    *   **Key Themes**:
+        *   **MCP Server Isolation &amp; Context**: Clarifying where servers run (main checkout vs. worktree) and the environment variables involved.
+        *   **Concurrency &amp; State Management**: Warning developers that Desktop app features (Chat, Cowork, Code tab) may spawn multiple instances of the same server simultaneously.
+        *   **Security Rule Precision**: Refining the explanation of `deny` rules regarding resource access.
+
+    *   **Impact Level**:
+        *   *Level*: **Medium**
+        *   *Reasoning*: The concurrency warning is significant. If a developer&#39;s MCP server uses a fixed port or lock file, this will cause race conditions or crashes in the Desktop app. The Worktree context change affects how tools resolve paths via `CLAUDE_PROJECT_DIR`.
+
+    *   **Action Items**:
+        *   Review your MCP server implementation to ensure it can handle multiple concurrent instances (no fixed ports/lock files).
+        *   If using Worktree, verify how `CLAUDE_PROJECT_DIR` affects your tool&#39;s path resolution logic.
+        *   Revisit `ReadMcpResourceTool` usage if relying on fine-grained resource access control within allowed skills.
+
+4.  **Draft the Response (in Chinese)**:
+
+    *   *Summary*: 本次更新主要涉及 MCP 服务器在桌面版中的行为说明，特别是关于 Worktree 会话中的启动位置、多实例并发处理的安全性建议，以及权限规则的微调。
+    *   *Themes*:
+        *   **MCP 服务器执行上下文**：明确了 Worktree 模式下服务器的启动路径及环境变量 `CLAUDE_PROJECT_DIR` 的指向。
+        *   **并发兼容性**：指出了桌面应用（聊天、Cowork、代码页）可能会同时运行同一服务器的多个副本。
+        *   **权限控制细节**：优化了关于 `deny` 规则阻止资源读取时的描述。
+    *   *Impact*: **Medium**。关于多实例运行的警告至关重要，若服务器设计不兼容并发运行（如使用固定端口或锁文件），会导致严重的运行时错误。
+    *   *Action Items*:
+        *   检查您的 MCP 服务器是否支持多实例并发运行（避免使用固定端口、锁文件或单一数据文件）。
+        *   在 Worktree 环境下，确保您的工具逻辑能正确处理 `CLAUDE_PROJECT_DIR` 环境变量。
+        *   使用 `claude --worktree` 命令来强制服务器在 worktree 中启动（如果需要）。
+
+5.  **Final Polish**: Ensure tone is professional and concise. (Self-correction: Make sure the action items are actionable).
+
+    *   *Action 1*: Verify server concurrency safety.
+    *   *Action 2*: Handle Worktree paths correctly.
+    *   *Action 3*: Check security rule implications.
+
+6.  **Final Output Generation** (matches the drafted response).</div>
+                </details>
+                
+            </div>
+            
+            
+            
+            <div class="source-section">
+                <h3 class="source-header">📚 Claude Code</h3>
+                <ul class="page-list">
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/desktop.html" class="page-link">desktop.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+4</span>
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <div class="page-item-content">
+                            <a href="claude-code/mcp.html" class="page-link">mcp.md</a>
+                            
+                        </div>
+                        <span class="page-summary">
+                            <span class="added">+1</span>
+                            <span class="removed">-1</span>
+                        </span>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            
+        </div>
+        
+    </div>
+</body>
+</html>
